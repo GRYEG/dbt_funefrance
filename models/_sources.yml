@@ -30,9 +30,16 @@ sources:
       - name: metadata
       - name: population_agesex
 
+  - name: raw_data_pf          # référentiel des pompes funèbres
+    database: daft18-funefrance    # projet GCP
+    schema: raw_data_pf       # dataset BigQuery
+    tables:
+      - name: rapprochement_france
+
   - name: revenus_pauvrete          # nom utilisé dans source('cnof_cremations', ...)
     database: daft18-funefrance    # projet GCP
     schema: revenus_pauvrete_2023_INSEE       # dataset BigQuery
     tables:
       - name: metadata
       - name: niveau_vie_pauvrete
+      - name: deces_2023

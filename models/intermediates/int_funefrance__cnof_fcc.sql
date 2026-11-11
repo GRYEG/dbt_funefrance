@@ -3,13 +3,18 @@ cnof as (select * from {{ ref('int_funefrance__cremations_cnof') }}),
 
 ffc as (
     select
-        dep,
+        -- même découpage que le CNOF : métropole hors Corse, Île-de-France regroupée sous 'IDF'
+        case
+            when dep in ('75','77','78','91','92','93','94','95') then 'IDF'
+            else dep
+        end as dep,
         annee,
         sum(nb_cremations) as nb_cremations,
         count(distinct crematorium) as nb_crematoriums,
         string_agg(source, ', ') as sources
     from {{ ref('stg_funefrance__ffc_cremations')}}
-    group by dep, annee),
+    where regexp_contains(dep, r'^(0[1-9]|1[0-9]|2[1-9]|[3-8][0-9]|9[0-5])$')
+    group by 1, annee),
 
 deps as (
     select dep from cnof
