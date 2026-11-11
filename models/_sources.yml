@@ -1,0 +1,38 @@
+version: 2
+
+sources:
+
+  - name: cnof_cremations          # nom utilisé dans source('cnof_cremations', ...)
+    database: daft18-funefrance    # projet GCP
+    schema: cnof_cremations        # dataset BigQuery
+    tables:
+      - name: cremations_crematoriums_2023_2024
+      - name: cremations_crematoriums_2019_2022
+      - name: cremations_departements_2014_2018
+      - name: cremations_crematoriums_2007_2016
+
+  - name: ffc_cremations          # nom utilisé dans source('cnof_cremations', ...)
+    database: daft18-funefrance    # projet GCP
+    schema: raw_ffc_cremations        # dataset BigQuery
+    tables:
+      - name: ffc_cremations
+
+  - name: deces          # nom utilisé dans source('cnof_cremations', ...)
+    database: daft18-funefrance    # projet GCP
+    schema: deces_19702026_datagouv        # dataset BigQuery
+    tables:
+      - name: deces_raw
+
+  - name: recensement          # nom utilisé dans source('cnof_cremations', ...)
+    database: daft18-funefrance    # projet GCP
+    schema: recensement_2023_INSEE       # dataset BigQuery
+    tables:
+      - name: metadata
+      - name: population_agesex
+
+  - name: revenus_pauvrete          # nom utilisé dans source('cnof_cremations', ...)
+    database: daft18-funefrance    # projet GCP
+    schema: revenus_pauvrete_2023_INSEE       # dataset BigQuery
+    tables:
+      - name: metadata
+      - name: niveau_vie_pauvrete
