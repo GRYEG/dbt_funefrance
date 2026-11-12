@@ -1,3 +1,7 @@
+-- Niveau de vie médian et taux de pauvreté 2023 par département et tranche d'âge
+-- Grain : dep × age_gp (age_gp = '_T' : ensemble de la population)
+-- Source : INSEE Filosofi (MED_SL = niveau de vie médian, PR_MD60 = taux de pauvreté à 60 %)
+
 with 
 
 nvie as (

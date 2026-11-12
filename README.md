@@ -1,15 +1,64 @@
-Welcome to your new dbt project!
+# dbt FuneFrance
 
-### Using the starter project
+Projet dbt (BigQuery, projet GCP `daft18-funefrance`) sur l'activité funéraire en France métropolitaine :
+décès, crémations, opérateurs de pompes funèbres, et mortalité 2023 mise en regard du niveau de vie.
 
-Try running the following commands:
-- dbt run
-- dbt test
+## Périmètre commun
 
+Toutes les tables partagent le même découpage géographique, pour que les jointures restent cohérentes :
 
-### Resources:
-- Learn more about dbt [in the docs](https://docs.getdbt.com/docs/introduction)
-- Check out [Discourse](https://discourse.getdbt.com/) for commonly asked questions and answers
-- Join the [chat](https://community.getdbt.com/) on Slack for live discussions and support
-- Find [dbt events](https://events.getdbt.com) near you
-- Check out [the blog](https://blog.getdbt.com/) for the latest news on dbt's development and best practices
+- **France métropolitaine hors Corse** : Corse (2A, 2B), DOM-TOM, étranger et lieux inconnus exclus ;
+- **Île-de-France regroupée** sous le code `IDF` (75, 77, 78, 91, 92, 93, 94, 95) ;
+- **tranches d'âge INSEE** (`Y_LT18`, `Y18T29`, `Y30T39`, `Y40T49`, `Y50T64`, `Y65T74`, `Y_GE75`)
+  pour les décès, le recensement et Filosofi.
+
+## Organisation
+
+| Couche | Matérialisation | Rôle |
+|---|---|---|
+| `models/staging` | vues | Nettoyage des sources : typage, périmètre, dédoublonnage |
+| `models/intermediates` | tables | Agrégations par département / année / tranche d'âge |
+| `models/marts` | tables | Tables finales pour l'analyse et la dataviz |
+
+Principaux marts :
+
+- **Crémations** : `cremations_dep` (département × année, max CNOF / FFC), `cremations_yyyy` (national) ;
+- **Opérateurs** : `dc_opfun_2025` (décès par opérateur de pompes funèbres) ;
+- **Population et revenus 2023** : `recensement_2023`, `nvie_pauvrete_2023` ;
+- **Mortalité 2023** : `mortalite_age_dep_2023` (taux par âge), `mortalite_dep_std_2023`
+  (taux brut, taux standardisé sur l'âge, ratio), `corr_nvie_mortalite_dep_2023`
+  (corrélations mortalité × niveau de vie / pauvreté, tous âges et 50 ans et plus).
+
+La documentation de chaque modèle et de chaque colonne est dans les fichiers `_*.yml` de chaque couche
+(définitions communes dans `models/_docs.md`). Pour la consulter : `dbt docs generate && dbt docs serve`.
+
+## Cibles
+
+| Cible | Datasets BigQuery | Usage |
+|---|---|---|
+| `dev` (par défaut) | `dbt_funefrance_dev_staging` / `_intermediates` / `_marts` | Développement sur une branche |
+| `prod` | `dbt_funefrance_staging` / `_intermediates` / `_marts` | État de `main` |
+
+```bash
+dbt build                      # construit et teste tout dans dev
+dbt build --target prod        # à lancer depuis main uniquement
+dbt test --select <modele>     # tests d'un modèle
+```
+
+## Tests
+
+- **Génériques** (`tests/generic`) : `unique_combination` (grain d'un modèle sur plusieurs colonnes),
+  `valeur_entre` (bornes plausibles), plus `unique`, `not_null`, `accepted_values` natifs.
+- **Spécifiques** (`tests/`) :
+  - `assert_poids_reference_somme_1` : poids de la standardisation complets et de somme 1 ;
+  - `assert_taux_brut_coherent_structure_age` : taux par âge × structure du département = taux brut ;
+  - `assert_ratio_trage_popdep_somme_1` : la structure par âge de chaque département fait 100 % ;
+  - `assert_deces_2023_sans_perte` : aucun décès 2023 perdu entre le staging et le mart.
+
+## Limites connues
+
+- Les décès sont rattachés au **département du lieu de décès**, la population au **lieu de résidence** :
+  les départements dotés de grands hôpitaux ont des taux de mortalité gonflés.
+- Niveau de vie et pauvreté de l'Île-de-France : **moyenne non pondérée** des 8 départements.
+- Niveau de vie médian des 50 ans et plus : **moyenne pondérée de médianes**, donc approximation.
+- Les corrélations portent sur ~87 départements : ce sont des **corrélations écologiques**, sans test de significativité.

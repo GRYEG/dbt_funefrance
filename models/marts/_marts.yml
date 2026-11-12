@@ -1,0 +1,286 @@
+version: 2
+
+# Marts : tables finales prêtes pour l'analyse et la dataviz. Matérialisé en tables.
+
+models:
+
+  # ---------------------------------------------------------------
+  # Crémations
+  # ---------------------------------------------------------------
+
+  - name: marts_funefrance__cremations_dep
+    description: >
+      Crémations et crématoriums par département et par année (2007-2024), en retenant pour
+      chaque couple département × année la valeur la plus haute entre CNOF et FFC
+      (les deux sources se sous-estiment chacune selon les années). La source retenue est indiquée.
+      Les valeurs sont NULL quand aucune source ne couvre l'année.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, annee]
+    columns:
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: annee
+        description: "{{ doc('annee') }}"
+        data_tests:
+          - not_null
+      - name: nb_cremations
+        description: Nombre de crémations (maximum CNOF / FFC).
+      - name: source_nb_cremations
+        description: Source retenue pour nb_cremations.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['CNOF', 'FFC']
+      - name: nb_crematoriums
+        description: Nombre de crématoriums (maximum CNOF / FFC).
+      - name: source_nb_crematoriums
+        description: Source retenue pour nb_crematoriums.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['CNOF', 'FFC']
+
+  - name: marts_funefrance__cremations_yyyy
+    description: Total national (métropole hors Corse) des crémations et crématoriums par année.
+    columns:
+      - name: annee
+        description: "{{ doc('annee') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_cremations
+        description: Nombre total de crémations.
+      - name: nb_crematoriums
+        description: Nombre total de crématoriums.
+
+  # ---------------------------------------------------------------
+  # Opérateurs funéraires
+  # ---------------------------------------------------------------
+
+  - name: marts_funefrance__dc_opfun_2025
+    description: >
+      Décès 2025 et nombre d'opérateurs de pompes funèbres par département,
+      avec le nombre moyen de décès par opérateur (indicateur de charge).
+    columns:
+      - name: annee
+        description: Année (2025).
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_opfun
+        description: Nombre d'établissements de pompes funèbres.
+      - name: nb_dc
+        description: Nombre de décès dans le département en 2025 (lieu de décès).
+      - name: avg_dc_per_opfun
+        description: Décès par opérateur (nb_dc / nb_opfun). Ne tient pas compte de la taille des opérateurs.
+
+  # ---------------------------------------------------------------
+  # Population et revenus 2023
+  # ---------------------------------------------------------------
+
+  - name: marts_funefrance__recensement_2023
+    description: >
+      Population 2023 par département et tranche d'âge INSEE, avec la part de chaque tranche
+      dans la population du département (structure par âge).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, age_gp]
+    columns:
+      - name: annee
+        description: Année du recensement (2023).
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: age_gp
+        description: "{{ doc('age_gp') }}"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Y_LT18', 'Y18T29', 'Y30T39', 'Y40T49', 'Y50T64', 'Y65T74', 'Y_GE75']
+      - name: tranche_age
+        description: Libellé de la tranche d'âge.
+      - name: obs_value
+        description: "{{ doc('obs_value') }}"
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 20000000
+      - name: dep_population
+        description: Population totale du département, toutes tranches d'âge.
+      - name: ratio_trage_popdep
+        description: >
+          Part de la tranche d'âge dans la population du département (obs_value / dep_population),
+          arrondie à 3 décimales. Pyramide des âges propre au département.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 1
+
+  - name: marts_funefrance__nvie_pauvrete_2023
+    description: >
+      Niveau de vie médian et taux de pauvreté 2023 par département et tranche d'âge
+      (INSEE Filosofi). La ligne age_gp = '_T' donne les valeurs INSEE pour l'ensemble de la
+      population du département. Pour l'Île-de-France, moyenne simple (non pondérée) des
+      8 départements : approximation.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, age_gp]
+    columns:
+      - name: time_period
+        description: Année des données Filosofi.
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: age_gp
+        description: "{{ doc('age_gp') }}"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Y_LT18', 'Y18T29', 'Y30T39', 'Y40T49', 'Y50T64', 'Y65T74', 'Y_GE75', '_T']
+      - name: tranche_age
+        description: Libellé de la tranche d'âge ('Total' pour _T).
+      - name: niveau_vie_median_eur
+        description: Niveau de vie médian annuel, en euros.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 10000
+                max: 60000
+      - name: niveau_pauvrete_pct
+        description: Taux de pauvreté au seuil de 60 % du niveau de vie médian national, en %.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 100
+
+  # ---------------------------------------------------------------
+  # Mortalité 2023
+  # ---------------------------------------------------------------
+
+  - name: marts_funefrance__mortalite_age_dep_2023
+    description: >
+      Taux de mortalité 2023 par département et tranche d'âge, pour 1000 habitants
+      (décès au lieu de décès ÷ population résidente). Base de la standardisation.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, age_gp]
+    columns:
+      - name: annee
+        description: Année (2023).
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+      - name: age_gp
+        description: "{{ doc('age_gp') }}"
+        data_tests:
+          - not_null
+      - name: obs_value
+        description: "{{ doc('obs_value') }}"
+        data_tests:
+          - not_null
+      - name: nb_deces_total
+        description: Décès 2023 dans la tranche d'âge (0 si aucun).
+        data_tests:
+          - not_null
+      - name: taux_brut_mortalite
+        description: Taux de mortalité de la tranche d'âge, pour 1000 habitants, arrondi à 2 décimales.
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 1000
+
+  - name: marts_funefrance__mortalite_dep_std_2023
+    description: >
+      Taux de mortalité 2023 par département : taux brut, taux standardisé sur l'âge
+      (standardisation directe, population de référence = métropole hors Corse) et leur rapport.
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: taux_brut
+        description: "{{ doc('taux_brut') }}"
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 50
+      - name: taux_std
+        description: "{{ doc('taux_std') }}"
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 50
+      - name: ratio
+        description: "{{ doc('ratio_std') }}"
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0.3
+                max: 3
+
+  - name: marts_funefrance__corr_nvie_mortalite_dep_2023
+    description: >
+      Corrélations de Pearson, sur les départements, entre mortalité 2023 et niveau de vie /
+      pauvreté. Une ligne par périmètre de population : 'ensemble' (valeurs INSEE tous âges)
+      et '50_ans_et_plus' (moyennes pondérées par la population des tranches 50-64, 65-74, 75+ ;
+      approximation pour le niveau de vie médian). Corrélations écologiques : elles décrivent des
+      territoires, pas des individus.
+    columns:
+      - name: perimetre
+        description: Population étudiée ('ensemble' ou '50_ans_et_plus').
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values: ['ensemble', '50_ans_et_plus']
+      - name: nb_dep
+        description: Nombre de départements entrant dans le calcul.
+      - name: corr_std_pauvrete
+        description: Corrélation taux standardisé × taux de pauvreté (mortalité à âge égal).
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: -1
+                max: 1
+      - name: corr_std_nvie
+        description: Corrélation taux standardisé × niveau de vie médian (mortalité à âge égal).
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: -1
+                max: 1
+      - name: corr_brut_pauvrete
+        description: Corrélation taux brut × taux de pauvreté (contient l'effet d'âge).
+      - name: corr_brut_nvie
+        description: Corrélation taux brut × niveau de vie médian (contient l'effet d'âge).
+      - name: corr_ratio_pauvrete
+        description: Corrélation ratio brut/standardisé × taux de pauvreté (effet d'âge seul).
+      - name: corr_ratio_nvie
+        description: Corrélation ratio brut/standardisé × niveau de vie médian (effet d'âge seul).

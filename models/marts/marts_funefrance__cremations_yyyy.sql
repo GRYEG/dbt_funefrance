@@ -1,3 +1,6 @@
+-- Total national (métropole hors Corse) des crémations et crématoriums par année
+-- Grain : annee
+
 with 
 crema as (select * from {{ ref('marts_funefrance__cremations_dep')}})
 

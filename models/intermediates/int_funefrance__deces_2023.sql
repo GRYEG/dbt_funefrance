@@ -1,3 +1,8 @@
+-- Décès 2023 par département du lieu de décès et tranche d'âge INSEE
+-- Grain : dep × age_gp
+-- Tranches identiques au recensement et à Filosofi (Y_LT18 ... Y_GE75) pour permettre
+-- le calcul des taux de mortalité par âge.
+
 with 
 
 base as (
@@ -17,7 +22,8 @@ base as (
     from {{ ref('stg_funefrance__deces')}}
     where extract(year from date_deces) = 2023)
 
-select 
+-- ventilation par sexe (codé M / F dans le staging) et total
+select
     annee,
     dep,
     age_gp,

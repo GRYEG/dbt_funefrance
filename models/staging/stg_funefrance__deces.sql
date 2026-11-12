@@ -1,3 +1,7 @@
+-- Décès individuels, France métropolitaine hors Corse (département du lieu de décès)
+-- Grain : un acte de décès (dédoublonné)
+-- Source : deces.deces_raw (fichier INSEE des personnes décédées, data.gouv.fr)
+
 with
 deces as (select * from {{ source('deces', 'deces_raw') }}),
 

@@ -1,3 +1,8 @@
+-- Crémations CNOF par département et par année, 2007-2024
+-- Grain : dep × annee
+-- Empile les trois tables CNOF (formats différents selon les années), harmonise les types,
+-- puis agrège au découpage commun du projet (métropole hors Corse, IDF regroupée).
+
 with
 crema2024 as (select * from {{ source('cnof_cremations', 'cremations_crematoriums_2023_2024') }}),
 crema2019 as (select * from {{ source('cnof_cremations', 'cremations_crematoriums_2019_2022') }}),
