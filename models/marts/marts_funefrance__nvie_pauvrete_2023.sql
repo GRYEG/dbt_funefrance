@@ -52,8 +52,8 @@ ag_idf as (
         time_period,
         dep,
         age_gp,
-        avg(niveau_vie_median_eur) as niveau_vie_median_eur,
-        avg(niveau_pauvrete_pct) as niveau_pauvrete_pct
+        round(avg(niveau_vie_median_eur),2) as niveau_vie_median_eur,
+        round(avg(niveau_pauvrete_pct),2) as niveau_pauvrete_pct
     from ag
     group by time_period, dep, age_gp),
 
