@@ -8,7 +8,6 @@ sources:
     tables:
       - name: cremations_crematoriums_2023_2024
       - name: cremations_crematoriums_2019_2022
-      - name: cremations_departements_2014_2018
       - name: cremations_crematoriums_2007_2016
 
   - name: ffc_cremations          # nom utilisé dans source('cnof_cremations', ...)
@@ -42,4 +41,3 @@ sources:
     tables:
       - name: metadata
       - name: niveau_vie_pauvrete
-      - name: deces_2023
