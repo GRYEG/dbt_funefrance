@@ -36,7 +36,7 @@ La documentation de chaque modèle et de chaque colonne est dans les fichiers `_
 
 | Cible | Datasets BigQuery | Usage |
 |---|---|---|
-| `dev` (par défaut) | `dbt_funefrance_dev_staging` / `_intermediates` / `_marts` | Développement sur une branche |
+| `dev` (par défaut) | `dbt_<prénom>_staging` / `_intermediates` / `_marts` (ex. `dbt_lucas_*`) | Développement, un jeu de datasets par personne |
 | `prod` | `dbt_funefrance_staging` / `_intermediates` / `_marts` | État de `main` |
 
 ```bash
