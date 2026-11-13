@@ -27,7 +27,8 @@ Principaux marts :
 - **Population et revenus 2023** : `recensement_2023`, `nvie_pauvrete_2023` ;
 - **Mortalité 2023** : `mortalite_age_dep_2023` (taux par âge), `mortalite_dep_std_2023`
   (taux brut, taux standardisé sur l'âge, ratio), `corr_nvie_mortalite_dep_2023`
-  (corrélations mortalité × niveau de vie / pauvreté, tous âges et 50 ans et plus).
+  (corrélations mortalité × niveau de vie / pauvreté, tous âges et 50 ans et plus),
+  `smr_dep_2023` (SMR : surmortalité à âge égal, standardisation indirecte, IC à 95 %).
 
 La documentation de chaque modèle et de chaque colonne est dans les fichiers `_*.yml` de chaque couche
 (définitions communes dans `models/_docs.md`). Pour la consulter : `dbt docs generate && dbt docs serve`.
@@ -53,7 +54,8 @@ dbt test --select <modele>     # tests d'un modèle
   - `assert_poids_reference_somme_1` : poids de la standardisation complets et de somme 1 ;
   - `assert_taux_brut_coherent_structure_age` : taux par âge × structure du département = taux brut ;
   - `assert_ratio_trage_popdep_somme_1` : la structure par âge de chaque département fait 100 % ;
-  - `assert_deces_2023_sans_perte` : aucun décès 2023 perdu entre le staging et le mart.
+  - `assert_deces_2023_sans_perte` : aucun décès 2023 perdu entre le staging et le mart ;
+  - `assert_smr_attendus_egal_observes` : au niveau national, décès attendus = décès observés (SMR global = 1).
 
 ## Limites connues
 
