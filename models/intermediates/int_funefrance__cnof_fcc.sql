@@ -1,3 +1,7 @@
+-- Crémations CNOF et FFC côte à côte, par département et par année, 2007-2024
+-- Grain : dep × annee (grille complète, valeurs NULL si une source ne couvre pas l'année)
+-- Le choix de la valeur retenue est fait dans marts_funefrance__cremations_dep.
+
 with 
 cnof as (select * from {{ ref('int_funefrance__cremations_cnof') }}),
 

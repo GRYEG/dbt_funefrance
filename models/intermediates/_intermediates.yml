@@ -1,0 +1,133 @@
+version: 2
+
+# Intermediates : agrégations et assemblages, au découpage commun du projet
+# (département métropolitain hors Corse, IDF regroupée). Matérialisé en tables.
+
+models:
+
+  - name: int_funefrance__cremations_cnof
+    description: >
+      Crémations CNOF agrégées par département et par année (2007-2024),
+      à partir des trois tables CNOF empilées.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, annee]
+    columns:
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: annee
+        description: "{{ doc('annee') }}"
+        data_tests:
+          - not_null
+      - name: nb_cremations
+        description: Nombre de crémations dans le département.
+      - name: nb_crematoriums
+        description: Nombre de crématoriums distincts ayant déclaré des crémations.
+      - name: sources
+        description: Liste des documents sources concaténés.
+
+  - name: int_funefrance__cnof_fcc
+    description: >
+      Grille complète département × année (2007-2024) mettant côte à côte les chiffres CNOF et FFC.
+      Les valeurs sont NULL quand une source ne couvre pas l'année. Le choix entre les deux
+      sources est fait dans marts_funefrance__cremations_dep.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, annee]
+    columns:
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: annee
+        description: "{{ doc('annee') }}"
+        data_tests:
+          - not_null
+      - name: nb_cremations_cnof
+        description: Crémations selon le CNOF.
+      - name: nb_cremations_ffc
+        description: Crémations selon la FFC.
+      - name: nb_crematoriums_cnof
+        description: Crématoriums selon le CNOF.
+      - name: nb_crematoriums_ffc
+        description: Crématoriums selon la FFC.
+
+  - name: int_funefrance__deces_dep
+    description: >
+      Décès par département du lieu de décès, année (2007-2025), sexe et catégorie d'âge
+      (découpage en 8 catégories, différent des tranches INSEE de l'analyse 2023).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, annee, sexe, age_category]
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+      - name: annee
+        description: Année du décès.
+        data_tests:
+          - not_null
+      - name: sexe
+        description: Sexe (M / F).
+      - name: age_category
+        description: >
+          Catégorie d'âge au décès : 0-4, 5-14, 15-24, 25-34, 35-54, 55-64, 65-84, 85+,
+          ou 'inconnu' si la date de naissance est inexploitable.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['0-4', '5-14', '15-24', '25-34', '35-54', '55-64', '65-84', '85+', 'inconnu']
+      - name: nb_deces
+        description: Nombre de décès.
+
+  - name: int_funefrance__deces_2023
+    description: >
+      Décès 2023 par département du lieu de décès et tranche d'âge INSEE (mêmes codes que le
+      recensement et Filosofi), avec ventilation par sexe. Base du calcul des taux de mortalité.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, age_gp]
+    columns:
+      - name: annee
+        description: Année du décès (toujours 2023).
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+      - name: age_gp
+        description: "{{ doc('age_gp') }}"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Y_LT18', 'Y18T29', 'Y30T39', 'Y40T49', 'Y50T64', 'Y65T74', 'Y_GE75']
+      - name: nb_deces_m
+        description: Décès d'hommes.
+      - name: nb_deces_f
+        description: Décès de femmes.
+      - name: nb_deces_total
+        description: Décès, tous sexes (= nb_deces_m + nb_deces_f).
+
+  - name: int_funefrance__opfun_dep_2025
+    description: >
+      Nombre d'opérateurs de pompes funèbres par département en 2025.
+      Dédoublonnage : une seule fiche par adresse lorsque l'adresse est précise
+      (celle qui apparaît dans le plus de sources) ; les fiches localisées seulement
+      à la commune sont toutes conservées.
+    columns:
+      - name: annee
+        description: Année du référentiel (2025).
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_opfun
+        description: Nombre d'établissements de pompes funèbres.

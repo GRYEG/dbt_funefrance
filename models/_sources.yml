@@ -1,45 +1,75 @@
 version: 2
 
+# Sources brutes chargées dans BigQuery (projet GCP daft18-funefrance).
+# - name   : nom utilisé dans {{ source('<name>', '<table>') }}
+# - schema : dataset BigQuery
+
 sources:
 
-  - name: cnof_cremations          # nom utilisé dans source('cnof_cremations', ...)
-    database: daft18-funefrance    # projet GCP
-    schema: cnof_cremations        # dataset BigQuery
+  - name: cnof_cremations
+    description: >
+      Crémations par crématorium publiées par le CNOF (Conseil national des opérations funéraires),
+      2007-2024, réparties en trois tables selon le format des publications.
+    database: daft18-funefrance
+    schema: cnof_cremations
     tables:
       - name: cremations_crematoriums_2023_2024
+        description: Crémations par crématorium, années 2023 et 2024.
       - name: cremations_crematoriums_2019_2022
-      - name: cremations_departements_2014_2018
+        description: Crémations par crématorium, années 2019 à 2022.
       - name: cremations_crematoriums_2007_2016
+        description: Crémations par crématorium, années 2007 à 2016.
 
-  - name: ffc_cremations          # nom utilisé dans source('cnof_cremations', ...)
-    database: daft18-funefrance    # projet GCP
-    schema: raw_ffc_cremations        # dataset BigQuery
+  - name: ffc_cremations
+    description: >
+      Crémations par crématorium extraites des éditions de la FFC (Fédération française de crémation),
+      2017-2022. Chaque édition couvre deux années.
+    database: daft18-funefrance
+    schema: raw_ffc_cremations
     tables:
       - name: ffc_cremations
+        description: Une ligne par crématorium, année et édition FFC.
 
-  - name: deces          # nom utilisé dans source('cnof_cremations', ...)
-    database: daft18-funefrance    # projet GCP
-    schema: deces_19702026_datagouv        # dataset BigQuery
+  - name: deces
+    description: Fichier des personnes décédées (INSEE, data.gouv.fr), 1970-2026.
+    database: daft18-funefrance
+    schema: deces_19702026_datagouv
     tables:
       - name: deces_raw
+        description: >
+          Une ligne par acte de décès publié. Contient des doublons (même acte publié dans plusieurs
+          fichiers mensuels/annuels), dédoublonnés dans stg_funefrance__deces.
 
-  - name: recensement          # nom utilisé dans source('cnof_cremations', ...)
-    database: daft18-funefrance    # projet GCP
-    schema: recensement_2023_INSEE       # dataset BigQuery
+  - name: recensement
+    description: Population par département, sexe et âge détaillé, recensement INSEE 2023.
+    database: daft18-funefrance
+    schema: recensement_2023_INSEE
     tables:
       - name: metadata
+        description: Libellés des codes du fichier de recensement.
       - name: population_agesex
+        description: Population par zone géographique (GEO / GEO_OBJECT), sexe (SEX) et âge (AGE).
 
-  - name: raw_data_pf          # référentiel des pompes funèbres
-    database: daft18-funefrance    # projet GCP
-    schema: raw_data_pf       # dataset BigQuery
+  - name: raw_data_pf
+    description: Référentiel des opérateurs funéraires construit pour le projet.
+    database: daft18-funefrance
+    schema: raw_data_pf
     tables:
       - name: rapprochement_france
+        description: >
+          Rapprochement des opérateurs habilités (listes préfectorales), des établissements SIRENE
+          (APE 96.03Z) et des réseaux funéraires. Une ligne par établissement identifié.
 
-  - name: revenus_pauvrete          # nom utilisé dans source('cnof_cremations', ...)
-    database: daft18-funefrance    # projet GCP
-    schema: revenus_pauvrete_2023_INSEE       # dataset BigQuery
+  - name: revenus_pauvrete
+    description: Niveau de vie et pauvreté par département et tranche d'âge, INSEE Filosofi 2023.
+    database: daft18-funefrance
+    schema: revenus_pauvrete_2023_INSEE
     tables:
       - name: metadata
+        description: >
+          Libellés des codes (LIB_VAR = variable, COD_MOD = code, LIB_MOD = libellé).
+          Sert aussi de référentiel des tranches d'âge pour le recensement.
       - name: niveau_vie_pauvrete
-      - name: deces_2023
+        description: >
+          Indicateurs Filosofi (FILOSOFI_MEASURE) : MED_SL = niveau de vie médian (€),
+          PR_MD60 = taux de pauvreté au seuil de 60 % du niveau de vie médian (%).

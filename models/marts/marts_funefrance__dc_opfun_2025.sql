@@ -1,3 +1,8 @@
+-- Décès et opérateurs de pompes funèbres par département, 2025
+-- Grain : dep
+-- avg_dc_per_opfun = décès par opérateur : indicateur de charge (ne tient pas compte
+-- de la taille des opérateurs).
+
 with 
 opfun as (select * from {{ ref('int_funefrance__opfun_dep_2025')}}),
 

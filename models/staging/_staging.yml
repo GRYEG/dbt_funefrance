@@ -1,0 +1,80 @@
+version: 2
+
+# Staging : nettoyage léger des sources (typage, filtres de périmètre, dédoublonnage).
+# Matérialisé en vues dans <dataset>_staging.
+
+models:
+
+  - name: stg_funefrance__deces
+    description: >
+      Décès individuels, France métropolitaine hors Corse (lieu de décès), tous âges, toutes années.
+      Dédoublonné : un même acte publié dans plusieurs fichiers INSEE n'est gardé qu'une fois
+      (version du fichier le plus récent). Les personnes ayant fait opposition à la diffusion
+      sont exclues. Les dates de naissance incomplètes sont complétées (mois inconnu → 1er juillet,
+      jour inconnu → le 15) pour pouvoir calculer un âge.
+    columns:
+      - name: sexe
+        description: Sexe de la personne décédée (M / F).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['M', 'F']
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+      - name: date_naissance
+        description: Date de naissance, complétée si incomplète dans la source.
+      - name: date_deces
+        description: Date du décès.
+      - name: annee
+        description: Année du décès.
+      - name: age_deces
+        description: Âge révolu au décès (en années).
+
+  - name: stg_funefrance__ffc_cremations
+    description: >
+      Crémations par crématorium et par année, d'après les éditions FFC.
+      Chaque édition couvre deux années : une année présente dans deux éditions n'est gardée
+      qu'une fois, avec les chiffres de l'édition la plus récente (consolidés).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, crematorium, annee]
+    columns:
+      - name: annee
+        description: Année des crémations.
+        data_tests:
+          - not_null
+      - name: dep
+        description: Département du crématorium (code brut, IDF non regroupée).
+      - name: nb_cremations
+        description: Nombre de crémations réalisées dans le crématorium sur l'année.
+      - name: crematorium
+        description: Nom du crématorium.
+      - name: edition_ffc
+        description: Édition FFC d'où provient la ligne (la plus récente est retenue).
+      - name: source
+        description: Référence du document source.
+
+  - name: stg_funefrance__opfun_dep_2025
+    description: >
+      Opérateurs funéraires 2025 (référentiel rapprochement habilités / SIRENE 96.03Z / réseaux),
+      France métropolitaine hors Corse. Une ligne par établissement du référentiel.
+      Les doublons d'adresse sont traités dans int_funefrance__opfun_dep_2025.
+    columns:
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: departement
+        description: Code département d'origine (IDF non regroupée).
+      - name: categorie
+        description: Catégorie d'activité de l'établissement (filtre « pompes funèbres » en aval).
+      - name: precision_geo
+        description: Précision du géocodage (adresse, rue, commune…), utilisée pour le dédoublonnage.
+      - name: adresse_ban
+        description: Adresse normalisée (Base Adresse Nationale).
+      - name: nb_sources
+        description: Nombre de sources (préfecture, SIRENE, réseau) où l'établissement apparaît.

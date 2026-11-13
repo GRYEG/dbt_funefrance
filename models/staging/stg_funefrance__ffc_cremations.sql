@@ -1,3 +1,7 @@
+-- Crémations par crématorium et par année, éditions FFC 2017-2022
+-- Grain : dep × crematorium × annee
+-- Source : ffc_cremations.ffc_cremations
+
 with
 ffc_crema as (select * from {{ source('ffc_cremations', 'ffc_cremations') }})
 
