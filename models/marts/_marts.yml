@@ -397,3 +397,55 @@ models:
               arguments:
                 min: 0
                 max: 100
+
+  # ---------------------------------------------------------------
+  # Surmortalité 2023 (SMR)
+  # ---------------------------------------------------------------
+
+  - name: marts_funefrance__smr_dep_2023
+    description: >
+      SMR (ratio standardisé de mortalité) 2023 par département : décès observés rapportés aux
+      décès attendus si le département avait les taux de mortalité par âge de la France
+      métropolitaine hors Corse (standardisation indirecte). Mesure la sur- ou sous-mortalité à âge égal.
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: population
+        description: Population totale du département, recensement INSEE 2023.
+        data_tests:
+          - not_null
+      - name: deces_observes
+        description: Nombre de décès 2023 survenus dans le département.
+        data_tests:
+          - not_null
+      - name: deces_attendus
+        description: "{{ doc('deces_attendus') }}"
+        data_tests:
+          - not_null
+      - name: exces_deces
+        description: Décès observés − décès attendus (négatif en cas de sous-mortalité).
+      - name: smr
+        description: "{{ doc('smr') }}"
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0.3
+                max: 3
+      - name: surmortalite_pct
+        description: (SMR − 1) × 100. Ex. 12,5 = 12,5 % de décès en plus qu'attendu à âge égal.
+      - name: smr_ic95_bas
+        description: "{{ doc('smr_ic95') }}"
+      - name: smr_ic95_haut
+        description: "{{ doc('smr_ic95') }}"
+      - name: significativite
+        description: >
+          'surmortalité' si tout l'intervalle de confiance est au-dessus de 1, 'sous-mortalité' s'il est
+          en dessous, 'non significatif' s'il contient 1.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['surmortalité', 'sous-mortalité', 'non significatif']
