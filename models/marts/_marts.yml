@@ -284,3 +284,116 @@ models:
         description: Corrélation ratio brut/standardisé × taux de pauvreté (effet d'âge seul).
       - name: corr_ratio_nvie
         description: Corrélation ratio brut/standardisé × niveau de vie médian (effet d'âge seul).
+
+  # ---------------------------------------------------------------
+  # Décès 2007-2025
+  # ---------------------------------------------------------------
+
+  - name: marts_funefrance__deces_dep_annee
+    description: >
+      Nombre de décès par département du lieu de décès et par année (2007-2025),
+      tous sexes et tous âges confondus.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, annee]
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+      - name: annee
+        description: Année du décès.
+        data_tests:
+          - not_null
+      - name: total_deces
+        description: Nombre de décès.
+
+  - name: marts_funefrance__deces_genre_annee
+    description: >
+      Nombre de décès par année (2007-2025) et par sexe, total métropole hors Corse.
+      Une ligne par année × sexe.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [annee, sexe]
+    columns:
+      - name: annee
+        description: Année du décès.
+        data_tests:
+          - not_null
+      - name: sexe
+        description: Sexe (M / F).
+      - name: total_deces
+        description: Nombre de décès.
+
+  - name: marts_funefrance__deces_age_annee
+    description: >
+      Nombre de décès par année (2007-2025) et par catégorie d'âge au décès,
+      total métropole hors Corse.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [annee, age_category]
+    columns:
+      - name: age_category
+        description: >
+          Catégorie d'âge au décès : 0-4, 5-14, 15-24, 25-34, 35-54, 55-64, 65-84, 85+,
+          ou 'inconnu' si la date de naissance est inexploitable.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['0-4', '5-14', '15-24', '25-34', '35-54', '55-64', '65-84', '85+', 'inconnu']
+      - name: annee
+        description: Année du décès.
+        data_tests:
+          - not_null
+      - name: total_deces
+        description: Nombre de décès.
+
+  # ---------------------------------------------------------------
+  # Taux de crémation
+  # ---------------------------------------------------------------
+
+  - name: marts_funefrance__ratio_cremations_deces_dep
+    description: >
+      Taux de crémation (crémations ÷ décès) par département, cumulé sur 2007-2024.
+      Seuls les couples département × année disposant à la fois des crémations et des décès
+      sont comptés. Crémations au lieu du crématorium, décès au lieu du décès : un département
+      sans crématorium envoie ses défunts chez un voisin, dont le taux est gonflé
+      (il peut dépasser 100 %).
+    columns:
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_cremations
+        description: Nombre total de crémations sur les années retenues.
+      - name: nb_deces
+        description: Nombre total de décès sur les mêmes années.
+      - name: taux_cremation_pct
+        description: Taux de crémation en %, arrondi à 2 décimales.
+
+  - name: marts_funefrance__ratio_cremations_deces_annee
+    description: >
+      Taux de crémation (crémations ÷ décès) par année (2007-2024), métropole hors Corse.
+      Seuls les départements disposant à la fois des crémations et des décès pour l'année
+      sont comptés.
+    columns:
+      - name: annee
+        description: "{{ doc('annee') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_cremations
+        description: Nombre total de crémations.
+      - name: nb_deces
+        description: Nombre total de décès dans les mêmes départements.
+      - name: taux_cremation_pct
+        description: Taux de crémation en %, arrondi à 2 décimales.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 100
