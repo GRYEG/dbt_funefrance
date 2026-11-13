@@ -449,3 +449,52 @@ models:
           - accepted_values:
               arguments:
                 values: ['surmortalité', 'sous-mortalité', 'non significatif']
+
+  # ---------------------------------------------------------------
+  # Tensions sur l'activité funéraire
+  # ---------------------------------------------------------------
+
+  - name: marts_funefrance__dc_opfun_ratiopop
+    description: >
+      Départements en « tension structurelle » : population plus âgée que la moyenne
+      (indice de structure par âge 2023 > 1) ET décès 2025 par opérateur de pompes funèbres
+      supérieurs à la moyenne simple des départements. Seuls ces départements sont conservés.
+      Le SMR 2023 est ajouté en information (hors filtre) pour distinguer la charge due à l'âge
+      de celle due à une surmortalité à âge égal. Années mélangées (2023, 2024, 2025) assumées.
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_opfun_2025
+        description: Nombre d'établissements de pompes funèbres en 2025.
+      - name: nb_dc_2025
+        description: Nombre de décès dans le département en 2025 (lieu de décès).
+      - name: avg_dc_opfun_2025
+        description: Décès 2025 par opérateur. Ne tient pas compte de la taille des opérateurs.
+        data_tests:
+          - not_null
+      - name: moyenne_dc_opfun_2025
+        description: Moyenne simple (non pondérée) des décès par opérateur sur tous les départements, seuil du filtre.
+      - name: nb_crematoriums_2024
+        description: Nombre de crématoriums en 2024.
+      - name: taux_cremation_pct
+        description: >
+          Taux de crémation cumulé 2007-2024 (marts_funefrance__ratio_cremations_deces_dep).
+          Crémations au lieu du crématorium, décès au lieu du décès : peut être très élevé
+          dans les départements équipés ou frontaliers.
+      - name: age_structure_2023
+        description: "{{ doc('ratio_std') }}"
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 1
+                max: 3
+      - name: smr_2023
+        description: "{{ doc('smr') }}"
+        data_tests:
+          - not_null
+      - name: smr_significativite
+        description: Significativité du SMR (surmortalité / sous-mortalité / non significatif), cf. smr_dep_2023.
