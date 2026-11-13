@@ -42,3 +42,22 @@ Rapport `taux_brut / taux_std`. Mesure le **pur effet de la structure par âge**
 > 1 : population plus âgée que la référence ; < 1 : population plus jeune.
 Exemple : 1,35 = 35 % de décès en plus uniquement dus à l'âge de la population.
 {% enddocs %}
+
+{% docs deces_attendus %}
+Nombre de décès **attendus** si le département avait les taux de mortalité par âge de la population
+de référence (France métropolitaine hors Corse) : somme sur les tranches d'âge de
+population de la tranche × taux de mortalité de référence de la tranche.
+{% enddocs %}
+
+{% docs smr %}
+**SMR** (Standardized Mortality Ratio, ratio standardisé de mortalité) : décès observés ÷ décès attendus
+(standardisation **indirecte** sur l'âge).
+> 1 : **surmortalité** à âge égal ; < 1 : sous-mortalité. Exemple : 1,12 = 12 % de décès en plus qu'attendu.
+Contrairement à `ratio` (effet de l'âge seul), le SMR neutralise l'âge et mesure ce qui reste.
+Limite : décès au lieu de décès, population au lieu de résidence.
+{% enddocs %}
+
+{% docs smr_ic95 %}
+Borne de l'intervalle de confiance à 95 % du SMR (approximation log-normale, décès supposés suivre
+une loi de Poisson) : SMR × exp(± 1,96 / √décès observés).
+{% enddocs %}
