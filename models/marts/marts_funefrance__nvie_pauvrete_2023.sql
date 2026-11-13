@@ -1,3 +1,7 @@
+-- Niveau de vie médian et taux de pauvreté 2023 par département et tranche d'âge
+-- Grain : dep × age_gp (age_gp = '_T' : ensemble de la population)
+-- Source : INSEE Filosofi (MED_SL = niveau de vie médian, PR_MD60 = taux de pauvreté à 60 %)
+
 with 
 
 nvie as (
@@ -12,8 +16,7 @@ nvie as (
     where 
         FILOSOFI_MEASURE = 'MED_SL' and 
         SEX = '_T' and 
-        GEO_OBJECT = 'DEP' and 
-        AGE_GP != '_T'),
+        GEO_OBJECT = 'DEP'),
 
 pauv as (
     select 
@@ -27,8 +30,7 @@ pauv as (
     where 
         FILOSOFI_MEASURE = 'PR_MD60' and 
         SEX = '_T' and 
-        GEO_OBJECT = 'DEP'and 
-        AGE_GP != '_T'),
+        GEO_OBJECT = 'DEP'),
 
 ag as (
     select 
@@ -62,9 +64,8 @@ agecat as (
         COD_MOD as age_gp,
         LIB_MOD as tranche_age,
     from {{ source('revenus_pauvrete', 'metadata')}}
-    where 
-        LIB_VAR = "Tranche d'âge" and
-        COD_MOD != '_T')
+    -- '_T' (Total) conservé : valeur INSEE pour l'ensemble de la population du département
+    where LIB_VAR = "Tranche d'âge")
 
 select 
     ag.time_period,

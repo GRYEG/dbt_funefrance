@@ -1,3 +1,7 @@
+-- Nombre d'opérateurs de pompes funèbres par département, 2025
+-- Grain : dep
+-- Source : référentiel rapprochement (habilités préfecture / SIRENE 96.03Z / réseaux)
+
 with
 opfun as (
     select * from {{ ref('stg_funefrance__opfun_dep_2025') }}

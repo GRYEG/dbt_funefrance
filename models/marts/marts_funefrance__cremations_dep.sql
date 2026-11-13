@@ -1,3 +1,7 @@
+-- Crémations et crématoriums par département et par année, 2007-2024
+-- Grain : dep × annee
+-- Pour chaque couple, on retient le maximum entre CNOF et FFC, et on indique la source retenue.
+
 with
 cnof_ffc as (select * from {{ ref('int_funefrance__cnof_fcc') }})
 
