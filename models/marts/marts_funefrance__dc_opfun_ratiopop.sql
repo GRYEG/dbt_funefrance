@@ -4,9 +4,10 @@
 --   1. une population plus âgée que la moyenne : indice de structure par âge 2023 > 1
 --      (davantage de décès uniquement dus à l'âge de la population) ;
 --   2. une charge par opérateur supérieure à la moyenne : décès 2025 par opérateur de
---      pompes funèbres > moyenne simple des départements (non pondérée).
--- Le SMR 2023 (Jason) est ajouté en information, sans entrer dans le filtre : il distingue
--- la charge due à l'âge (age_structure_2023) de celle due à une surmortalité à âge égal (smr_2023).
+--      pompes funèbres > moyenne simple des départements (non pondérée) ;
+--   3. une surmortalité significative à âge égal : SMR 2023 significativement > 1.
+-- Le critère 3 écarte les départements dont la charge s'explique seulement par l'âge
+-- de la population (age_structure_2023) et non par une surmortalité (smr_2023).
 -- Années mélangées assumées : la structure par âge (recensement 2023) évolue lentement.
 
 with
@@ -15,7 +16,7 @@ with
 o as (
     select *,
         avg(avg_dc_per_opfun) over () as moyenne_dc_opfun
-    from {{ ref('marts_funefrance__dc_opfun_2025') }}),
+    from {{ ref('marts_funefrance__dc_opfun_dep_2025') }}),
 
 -- indice de structure par âge 2023 (taux brut / taux standardisé)
 r as (
@@ -52,6 +53,8 @@ join r using (dep)
 left join cr using (dep)
 left join tx using (dep)
 left join smr using (dep)
-where r.ratio > 1
-  and o.avg_dc_per_opfun > o.moyenne_dc_opfun
+where
+    r.ratio > 1
+    and smr.significativite = 'surmortalité'
+    and o.avg_dc_per_opfun > o.moyenne_dc_opfun
 order by r.ratio desc

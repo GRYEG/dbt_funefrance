@@ -551,10 +551,10 @@ models:
   - name: marts_funefrance__dc_opfun_ratiopop
     description: >
       Départements en « tension structurelle » : population plus âgée que la moyenne
-      (indice de structure par âge 2023 > 1) ET décès 2025 par opérateur de pompes funèbres
-      supérieurs à la moyenne simple des départements. Seuls ces départements sont conservés.
-      Le SMR 2023 est ajouté en information (hors filtre) pour distinguer la charge due à l'âge
-      de celle due à une surmortalité à âge égal. Années mélangées (2023, 2024, 2025) assumées.
+      (indice de structure par âge 2023 > 1), décès 2025 par opérateur de pompes funèbres
+      supérieurs à la moyenne simple des départements, ET surmortalité significative à âge égal
+      (SMR 2023). Seuls les départements qui cumulent les trois critères sont conservés.
+      Années mélangées (2023, 2024, 2025) assumées.
     columns:
       - name: dep
         description: "{{ doc('dep_deces') }}"
@@ -591,4 +591,8 @@ models:
         data_tests:
           - not_null
       - name: smr_significativite
-        description: Significativité du SMR (surmortalité / sous-mortalité / non significatif), cf. smr_dep_2023.
+        description: Significativité du SMR, toujours 'surmortalité' ici (critère du filtre), cf. smr_dep_2023.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['surmortalité']
