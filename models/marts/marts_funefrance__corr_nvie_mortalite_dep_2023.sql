@@ -3,6 +3,7 @@
 -- brut  : taux de mortalité observé (contient l'effet de la structure par âge)
 -- std   : taux standardisé sur l'âge (mortalité à âge égal)
 -- ratio : brut / std (pur effet de structure par âge)
+-- smr   : décès observés / décès attendus (standardisation indirecte, surmortalité à âge égal)
 
 with
 
@@ -19,6 +20,10 @@ nvp_ens as (
 mort_ens as (
     select dep, taux_brut, taux_std
     from {{ ref('marts_funefrance__mortalite_dep_std_2023') }}),
+
+smr_ens as (
+    select dep, smr
+    from {{ ref('marts_funefrance__smr_dep_2023') }}),
 
 ------------------------------------------------------------------
 -- Périmètre 2 : 50 ans et plus
@@ -56,13 +61,24 @@ poids_50 as (
     from mrt_50
     group by age_gp),
 
+taux_ref_50 as (
+    -- taux de mortalité de référence par tranche (métropole hors Corse), pour le SMR
+    select
+        age_gp,
+        sum(nb_deces_total) / sum(obs_value) as taux_ref
+    from mrt_50
+    group by age_gp),
+
 mort_50 as (
     select
         dep,
         sum(nb_deces_total) / sum(obs_value) * 1000 as taux_brut,
-        sum(nb_deces_total / obs_value * 1000 * poids) as taux_std
+        sum(nb_deces_total / obs_value * 1000 * poids) as taux_std,
+        -- SMR des 50 ans et plus : même méthode que marts_funefrance__smr_dep_2023, restreinte aux 50+
+        sum(nb_deces_total) / sum(obs_value * taux_ref) as smr
     from mrt_50
     join poids_50 using (age_gp)
+    join taux_ref_50 using (age_gp)
     group by dep),
 
 ------------------------------------------------------------------
@@ -70,13 +86,14 @@ mort_50 as (
 ------------------------------------------------------------------
 
 base as (
-    select 'ensemble' as perimetre, dep, m.taux_brut, m.taux_std, n.nvie, n.pauvrete
+    select 'ensemble' as perimetre, dep, m.taux_brut, m.taux_std, s.smr, n.nvie, n.pauvrete
     from mort_ens m
+    join smr_ens s using (dep)
     join nvp_ens n using (dep)
 
     union all
 
-    select '50_ans_et_plus' as perimetre, dep, m.taux_brut, m.taux_std, n.nvie, n.pauvrete
+    select '50_ans_et_plus' as perimetre, dep, m.taux_brut, m.taux_std, m.smr, n.nvie, n.pauvrete
     from mort_50 m
     join nvp_50_dep n using (dep))
 
@@ -85,6 +102,8 @@ select
     count(*) as nb_dep,
     round(corr(taux_std, pauvrete), 2)              as corr_std_pauvrete,
     round(corr(taux_std, nvie), 2)                  as corr_std_nvie,
+    round(corr(smr, pauvrete), 2)                   as corr_smr_pauvrete,
+    round(corr(smr, nvie), 2)                       as corr_smr_nvie,
     round(corr(taux_brut, pauvrete), 2)             as corr_brut_pauvrete,
     round(corr(taux_brut, nvie), 2)                 as corr_brut_nvie,
     round(corr(taux_brut / taux_std, pauvrete), 2)  as corr_ratio_pauvrete,

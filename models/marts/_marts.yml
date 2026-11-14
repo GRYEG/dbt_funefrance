@@ -106,6 +106,48 @@ models:
   # Population et revenus 2023
   # ---------------------------------------------------------------
 
+  - name: marts_funefrance__population_abov65_dep
+    description: >
+      Population âgée par département en 2023, issue de marts_funefrance__recensement_2023 :
+      65 ans et plus (vague du papy-boom, générations 1946-1964, qui entre dans les âges de forte
+      mortalité) et 75 ans et plus (âges où se concentrent aujourd'hui les décès).
+    columns:
+      - name: annee
+        description: Année du recensement (2023).
+      - name: region
+        description: Région du département (découpage 2016), issue du seed seed_funefrance__dep_region.
+        data_tests:
+          - not_null
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: dep_population
+        description: Population totale du département, tous âges.
+      - name: pop_abov_65yo
+        description: Population de 65 ans et plus (tranches INSEE 65-74 et 75+).
+        data_tests:
+          - not_null
+      - name: pct_abov_65yo
+        description: Part des 65 ans et plus dans la population du département, en %, arrondie à 2 décimales.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 100
+      - name: pop_abov_75yo
+        description: Population de 75 ans et plus (tranche INSEE 75+), incluse dans pop_abov_65yo.
+        data_tests:
+          - not_null
+      - name: pct_abov_75yo
+        description: Part des 75 ans et plus dans la population du département, en %, arrondie à 2 décimales.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 100
+
   - name: marts_funefrance__recensement_2023
     description: >
       Population 2023 par département et tranche d'âge INSEE, avec la part de chaque tranche
@@ -117,6 +159,10 @@ models:
     columns:
       - name: annee
         description: Année du recensement (2023).
+      - name: region
+        description: Région du département (découpage 2016), issue du seed seed_funefrance__dep_region.
+        data_tests:
+          - not_null
       - name: dep
         description: "{{ doc('dep') }}"
         data_tests:
@@ -293,6 +339,22 @@ models:
                 max: 1
       - name: corr_std_nvie
         description: Corrélation taux standardisé × niveau de vie médian (mortalité à âge égal).
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: -1
+                max: 1
+      - name: corr_smr_pauvrete
+        description: >
+          Corrélation SMR × taux de pauvreté (surmortalité à âge égal, standardisation indirecte).
+          'ensemble' : SMR de marts_funefrance__smr_dep_2023 ; '50_ans_et_plus' : SMR recalculé sur les 50+.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: -1
+                max: 1
+      - name: corr_smr_nvie
+        description: Corrélation SMR × niveau de vie médian (surmortalité à âge égal, même SMR que ci-dessus).
         data_tests:
           - valeur_entre:
               arguments:
@@ -557,11 +619,11 @@ models:
 
   - name: marts_funefrance__dc_opfun_ratiopop
     description: >
-      Départements en « tension structurelle » : population plus âgée que la moyenne
-      (indice de structure par âge 2023 > 1), décès 2025 par opérateur de pompes funèbres
-      supérieurs à la moyenne simple des départements, ET surmortalité significative à âge égal
-      (SMR 2023). Seuls les départements qui cumulent les trois critères sont conservés.
-      Années mélangées (2023, 2024, 2025) assumées.
+      Tension structurelle sur l'activité funéraire, pour tous les départements (aucun filtre).
+      Trois critères exposés en booléens : population plus âgée que la moyenne (indice de structure
+      par âge 2023 > 1), décès 2025 par opérateur de pompes funèbres supérieurs à la moyenne simple
+      des départements, et surmortalité significative à âge égal (SMR 2023). en_tension = les trois
+      réunis. Années mélangées (2023, 2025) assumées.
     columns:
       - name: dep
         description: "{{ doc('dep_deces') }}"
@@ -569,42 +631,89 @@ models:
           - not_null
           - unique
       - name: region
-        description: Région du département (indicatif), issue du seed seed_funefrance__dep_region.
+        description: Région du département (indicatif), cf. marts_funefrance__dc_opfun_dep_region_2025.
+        data_tests:
+          - not_null
+      - name: pop_abov_65yo
+        description: Population de 65 ans et plus en 2023 (cf. marts_funefrance__population_abov65_dep).
+      - name: pct_abov_65yo
+        description: Part des 65 ans et plus en 2023, en % (cf. marts_funefrance__population_abov65_dep).
+      - name: pop_abov_75yo
+        description: Population de 75 ans et plus en 2023 (cf. marts_funefrance__population_abov65_dep).
+      - name: pct_abov_75yo
+        description: Part des 75 ans et plus en 2023, en % (cf. marts_funefrance__population_abov65_dep).
       - name: nb_opfun_2025
         description: Nombre d'établissements de pompes funèbres en 2025.
       - name: nb_dc_2025
         description: Nombre de décès dans le département en 2025 (lieu de décès).
-      - name: avg_dc_opfun_2025
-        description: Décès 2025 par opérateur. Ne tient pas compte de la taille des opérateurs.
+      - name: dep_avg_dc_opfun_2025
+        description: Décès 2025 par opérateur dans le département. Ne tient pas compte de la taille des opérateurs.
         data_tests:
           - not_null
-      - name: moyenne_dc_opfun_2025
-        description: Moyenne simple (non pondérée) des décès par opérateur sur tous les départements, seuil du filtre.
-      - name: nb_crematoriums_2024
-        description: Nombre de crématoriums en 2024.
-      - name: pct_cremation_dep_2024
-        description: >
-          Taux de crémation 2024 du département, en %. Crémations au lieu du crématorium, décès au
-          lieu du décès : 0 sans crématorium, très élevé si le département accueille ses voisins.
-      - name: pct_cremation_region_2024
-        description: >
-          Taux de crémation 2024 de la région, en % (marts_funefrance__ratio_cremations_deces_region).
-          Indicatif : les échanges entre départements s'y compensent, valeur plus fiable que celle du département.
+      - name: reg_avg_dc_opfun_2025
+        description: Décès 2025 par opérateur dans la région (totaux régionaux), pour situer le département.
       - name: age_structure_2023
         description: "{{ doc('ratio_std') }}"
         data_tests:
           - not_null
-          - valeur_entre:
-              arguments:
-                min: 1
-                max: 3
       - name: smr_2023
         description: "{{ doc('smr') }}"
         data_tests:
           - not_null
       - name: smr_significativite
-        description: Significativité du SMR, toujours 'surmortalité' ici (critère du filtre), cf. smr_dep_2023.
+        description: Significativité du SMR (surmortalité / sous-mortalité / non significatif), cf. smr_dep_2023.
+      - name: crit_pop_agee
+        description: "Critère 1 : indice de structure par âge 2023 > 1."
+        data_tests:
+          - not_null
+      - name: crit_charge_opfun
+        description: "Critère 2 : décès 2025 par opérateur > moyenne simple des départements."
+        data_tests:
+          - not_null
+      - name: crit_surmortalite
+        description: "Critère 3 : SMR 2023 significativement supérieur à 1."
+        data_tests:
+          - not_null
+      - name: en_tension
+        description: Les trois critères réunis.
+        data_tests:
+          - not_null
+
+  - name: marts_funefrance__dep_en_tensions
+    description: >
+      Les départements en tension structurelle (en_tension = true dans
+      marts_funefrance__dc_opfun_ratiopop), avec les mêmes colonnes.
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: en_tension
+        description: Toujours vrai ici (critère de sélection).
         data_tests:
           - accepted_values:
               arguments:
-                values: ['surmortalité']
+                values: [true]
+                quote: false
+
+  - name: marts_funefrance__dc_opfun_dep_region_2025
+    description: >
+      Décès 2025 par opérateur de pompes funèbres, pour chaque département et pour sa région,
+      afin de situer la charge d'un département par rapport à celle de sa région.
+    columns:
+      - name: annee
+        description: Année (2025).
+      - name: region
+        description: Région du département (découpage 2016), issue du seed seed_funefrance__dep_region.
+        data_tests:
+          - not_null
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: dep_avg_dc_opfun
+        description: Décès par opérateur dans le département (cf. marts_funefrance__dc_opfun_dep_2025).
+      - name: reg_avg_dc_opfun
+        description: Décès par opérateur dans la région, sur les totaux régionaux (cf. marts_funefrance__dc_opfun_region_2025).
