@@ -19,16 +19,25 @@ Toutes les tables partagent le même découpage géographique, pour que les join
 | `models/staging` | vues | Nettoyage des sources : typage, périmètre, dédoublonnage |
 | `models/intermediates` | tables | Agrégations par département / année / tranche d'âge |
 | `models/marts` | tables | Tables finales pour l'analyse et la dataviz |
+| `seeds` | tables (`<cible>_seeds`) | Référentiels versionnés en CSV : `seed_funefrance__dep_region` (département → région, 12 régions) |
 
 Principaux marts :
 
-- **Crémations** : `cremations_dep` (département × année, max CNOF / FFC), `cremations_yyyy` (national) ;
-- **Opérateurs** : `dc_opfun_2025` (décès par opérateur de pompes funèbres) ;
-- **Population et revenus 2023** : `recensement_2023`, `nvie_pauvrete_2023` ;
+- **Décès** : `deces_dep_annee`, `deces_age_annee`, `deces_genre_annee`, `deces_region_annee` ;
+- **Crémations** : `cremations_dep` (département × année, max CNOF / FFC), `cremations_region`,
+  `cremations_yyyy` (national) ;
+- **Taux de crémation** : `ratio_cremations_deces_dep`, `ratio_cremations_deces_region` (par année),
+  `ratio_cremations_deces_annee` ;
+- **Opérateurs** : `dc_opfun_dep_2025`, `dc_opfun_region_2025`, `dc_opfun_dep_region_2025`
+  (décès par opérateur de pompes funèbres, département et région côte à côte) ;
+- **Population et revenus 2023** : `recensement_2023`, `population_abov65_dep` (65 et 75 ans et plus),
+  `nvie_pauvrete_2023` ;
 - **Mortalité 2023** : `mortalite_age_dep_2023` (taux par âge), `mortalite_dep_std_2023`
   (taux brut, taux standardisé sur l'âge, ratio), `corr_nvie_mortalite_dep_2023`
   (corrélations mortalité × niveau de vie / pauvreté, tous âges et 50 ans et plus),
-  `smr_dep_2023` (SMR : surmortalité à âge égal, standardisation indirecte, IC à 95 %).
+  `smr_dep_2023` (SMR : surmortalité à âge égal, standardisation indirecte, IC à 95 %) ;
+- **Tensions** : `dc_opfun_ratiopop` (tous les départements, avec un booléen par critère : population
+  âgée, forte charge par opérateur, surmortalité significative), `dep_en_tensions` (les trois réunis).
 
 La documentation de chaque modèle et de chaque colonne est dans les fichiers `_*.yml` de chaque couche
 (définitions communes dans `models/_docs.md`). Pour la consulter : `dbt docs generate && dbt docs serve`.

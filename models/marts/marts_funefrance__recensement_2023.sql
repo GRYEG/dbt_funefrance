@@ -57,10 +57,21 @@ ag as (
 sum_pop as (
     select *,
         sum(obs_value) over(partition by dep) as dep_population
-    from ag)
+    from ag),
+
+-- région du département (indicatif), Île-de-France sous 'IDF'
+dep_region as (select * from {{ ref('seed_funefrance__dep_region') }})
 
 -- part de chaque tranche dans le département : la pyramide des âges du département
 -- (≠ poids de référence de la standardisation, qui sont communs à tous les départements)
-select *,
-    round(obs_value / dep_population, 3) as ratio_trage_popdep
-from sum_pop
+select
+    sp.annee,
+    dr.region,
+    sp.dep,
+    sp.age_gp,
+    sp.tranche_age,
+    sp.obs_value,
+    sp.dep_population,
+    round(sp.obs_value / sp.dep_population, 3) as ratio_trage_popdep
+from sum_pop as sp
+left join dep_region as dr using (dep)
