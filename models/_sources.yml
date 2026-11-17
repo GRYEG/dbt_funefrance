@@ -80,3 +80,16 @@ sources:
     schema: ogf_funeplus_funecap
     tables:
       - name: pf_france
+
+  - name: projection_population_insee
+    description: >
+      Projections de population de l'INSEE (modèle Omphale 2022), France entière par département,
+      2018-2070. Fichier donnees_det_Central.xlsx, onglet Population, chargé tel quel.
+    database: daft18-funefrance
+    schema: projection_population_insee
+    tables:
+      - name: omphale_2022_central
+        description: >
+          Scénario central. Une ligne par département (ZONE, nom en toutes lettres), sexe (SEXE : 1 homme,
+          2 femme) et tranche d'âge de 5 ans (TRAGE, de [0;5[ à [95;99+]) ; une colonne par année (POP_2018
+          à POP_2070). Valeurs arrondies à la dizaine.
