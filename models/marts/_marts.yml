@@ -370,12 +370,12 @@ models:
         description: Corrélation ratio brut/standardisé × niveau de vie médian (effet d'âge seul).
 
   # ---------------------------------------------------------------
-  # Décès 2007-2025
+  # Décès 1980-2025
   # ---------------------------------------------------------------
 
   - name: marts_funefrance__deces_dep_annee
     description: >
-      Nombre de décès par département du lieu de décès et par année (2007-2025),
+      Nombre de décès par département du lieu de décès et par année (1980-2025),
       tous sexes et tous âges confondus.
     data_tests:
       - unique_combination:
@@ -395,7 +395,7 @@ models:
 
   - name: marts_funefrance__deces_genre_annee
     description: >
-      Nombre de décès par année (2007-2025) et par sexe, total métropole hors Corse.
+      Nombre de décès par année (1980-2025) et par sexe, total métropole hors Corse.
       Une ligne par année × sexe.
     data_tests:
       - unique_combination:
@@ -413,7 +413,7 @@ models:
 
   - name: marts_funefrance__deces_age_annee
     description: >
-      Nombre de décès par année (2007-2025) et par catégorie d'âge au décès,
+      Nombre de décès par année (1980-2025) et par catégorie d'âge au décès,
       total métropole hors Corse.
     data_tests:
       - unique_combination:
@@ -437,7 +437,7 @@ models:
 
   - name: marts_funefrance__deces_region_annee
     description: >
-      Nombre de décès par région du lieu de décès et par année (2007-2025), tous sexes et tous âges
+      Nombre de décès par région du lieu de décès et par année (1980-2025), tous sexes et tous âges
       confondus. Régions issues du seed seed_funefrance__dep_region (12 régions, métropole hors Corse).
     data_tests:
       - unique_combination:

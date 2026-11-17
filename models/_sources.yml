@@ -73,3 +73,10 @@ sources:
         description: >
           Indicateurs Filosofi (FILOSOFI_MEASURE) : MED_SL = niveau de vie médian (€),
           PR_MD60 = taux de pauvreté au seuil de 60 % du niveau de vie médian (%).
+
+  - name: opfun_groups
+    description: scrapping des agences funeraires appartenants à des groupes
+    database: daft18-funefrance
+    schema: ogf_funeplus_funecap
+    tables:
+      - name: pf_france
