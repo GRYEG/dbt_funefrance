@@ -61,6 +61,39 @@ models:
   # Opérateurs funéraires
   # ---------------------------------------------------------------
 
+  - name: marts_funefrance__opfun_groupes_dep_2025
+    description: >
+      Opérateurs de pompes funèbres 2025 par département, répartis entre grands groupes
+      (OGF, Funecap, Funéplus), réseaux d'indépendants (Le Choix Funéraire, Funéris, Philae,
+      L'Autre Rive) et indépendants sans réseau. Même périmètre et même dédoublonnage que
+      int_funefrance__opfun_dep_2025. Les franchisés sont comptés dans leur groupe.
+    columns:
+      - name: annee
+        description: Année (2025).
+      - name: region
+        description: Région du département (seed seed_funefrance__dep_region).
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_opfun
+        description: Nombre d'établissements de pompes funèbres (= nb_groupe + nb_reseau_indep + nb_independant).
+      - name: nb_groupe
+        description: Agences des grands groupes OGF, Funecap, Funéplus.
+      - name: nb_reseau_indep
+        description: Agences de réseaux ou coopératives d'entreprises indépendantes.
+      - name: nb_independant
+        description: Opérateurs sans réseau connu.
+      - name: pct_groupe
+        description: Part des grands groupes dans les opérateurs du département (%).
+      - name: pct_reseau_indep
+        description: Part des réseaux d'indépendants (%).
+      - name: pct_independant
+        description: Part des indépendants sans réseau (%).
+      - name: pct_independant_large
+        description: Part des indépendants au sens large, avec ou sans réseau (%).
+
   - name: marts_funefrance__dc_opfun_dep_2025
     description: >
       Décès 2025 et nombre d'opérateurs de pompes funèbres par département,
