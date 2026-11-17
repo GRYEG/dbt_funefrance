@@ -58,7 +58,7 @@ models:
 
   - name: int_funefrance__deces_dep
     description: >
-      Décès par département du lieu de décès, année (2007-2025), sexe et catégorie d'âge
+      Décès par département du lieu de décès, année (1980-2025), sexe et catégorie d'âge
       (découpage en 8 catégories, différent des tranches INSEE de l'analyse 2023).
     data_tests:
       - unique_combination:

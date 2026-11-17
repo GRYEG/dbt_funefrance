@@ -1,4 +1,4 @@
--- Décès par région (lieu du décès) et par année, 2007-2025
+-- Décès par région (lieu du décès) et par année, 1980-2025
 -- Grain : region × annee
 -- Régions issues du seed seed_funefrance__dep_region (12 régions, métropole hors Corse)
 
