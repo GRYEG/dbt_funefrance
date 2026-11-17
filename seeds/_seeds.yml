@@ -23,3 +23,24 @@ seeds:
         description: Nom de la région.
         data_tests:
           - not_null
+
+  - name: seed_funefrance__dep_nom_insee
+    description: >
+      Correspondance code département → nom du département tel qu'il est écrit dans les projections
+      de population INSEE (Omphale 2022), France métropolitaine hors Corse (94 départements).
+      Sert à rattacher les projections aux codes département du projet.
+    config:
+      column_types:
+        code_dep: string
+        zone: string
+    columns:
+      - name: code_dep
+        description: Code département (deux caractères, '01' à '95').
+        data_tests:
+          - not_null
+          - unique
+      - name: zone
+        description: Nom du département dans le fichier INSEE.
+        data_tests:
+          - not_null
+          - unique
