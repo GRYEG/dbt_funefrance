@@ -717,3 +717,28 @@ models:
         description: Décès par opérateur dans le département (cf. marts_funefrance__dc_opfun_dep_2025).
       - name: reg_avg_dc_opfun
         description: Décès par opérateur dans la région, sur les totaux régionaux (cf. marts_funefrance__dc_opfun_region_2025).
+
+  - name: marts_funefrance__tranche_age_pct
+    description: >
+      Part de chaque tranche d'âge INSEE dans la population 2023 (recensement),
+      France métropolitaine hors Corse.
+    columns:
+      - name: age_gp
+        description: "{{ doc('age_gp') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: tranche_age
+        description: Libellé INSEE de la tranche d'âge.
+      - name: population
+        description: Population de la tranche (tous départements réunis).
+        data_tests:
+          - not_null
+      - name: pct_population
+        description: Part de la tranche dans la population totale, en %.
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 100
