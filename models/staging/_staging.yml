@@ -78,3 +78,34 @@ models:
         description: Adresse normalisée (Base Adresse Nationale).
       - name: nb_sources
         description: Nombre de sources (préfecture, SIRENE, réseau) où l'établissement apparaît.
+
+  - name: stg_funefrance__projection_population
+    description: >
+      Population projetée par l'INSEE (Omphale 2022, scénario central), 2018-2070, en format long.
+      France métropolitaine hors Corse (94 départements). Noms INSEE rattachés aux codes département
+      par seed_funefrance__dep_nom_insee ; Île-de-France regroupée sous 'IDF' dans dep.
+    columns:
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: code_dep
+        description: Code département détaillé (les 8 départements d'Île-de-France distincts).
+        data_tests:
+          - not_null
+      - name: sexe
+        description: Sexe (M / F).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['M', 'F']
+      - name: age5
+        description: Borne basse de la tranche d'âge de 5 ans (0, 5 ... 95 ; 95 = 95 ans et plus).
+        data_tests:
+          - not_null
+      - name: annee
+        description: Année de projection (2018-2070).
+        data_tests:
+          - not_null
+      - name: population
+        description: Population projetée au 1er janvier (arrondie à la dizaine).

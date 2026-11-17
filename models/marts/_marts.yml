@@ -61,6 +61,39 @@ models:
   # Opérateurs funéraires
   # ---------------------------------------------------------------
 
+  - name: marts_funefrance__opfun_groupes_dep_2025
+    description: >
+      Opérateurs de pompes funèbres 2025 par département, répartis entre grands groupes
+      (OGF, Funecap, Funéplus), réseaux d'indépendants (Le Choix Funéraire, Funéris, Philae,
+      L'Autre Rive) et indépendants sans réseau. Même périmètre et même dédoublonnage que
+      int_funefrance__opfun_dep_2025. Les franchisés sont comptés dans leur groupe.
+    columns:
+      - name: annee
+        description: Année (2025).
+      - name: region
+        description: Région du département (seed seed_funefrance__dep_region).
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_opfun
+        description: Nombre d'établissements de pompes funèbres (= nb_groupe + nb_reseau_indep + nb_independant).
+      - name: nb_groupe
+        description: Agences des grands groupes OGF, Funecap, Funéplus.
+      - name: nb_reseau_indep
+        description: Agences de réseaux ou coopératives d'entreprises indépendantes.
+      - name: nb_independant
+        description: Opérateurs sans réseau connu.
+      - name: pct_groupe
+        description: Part des grands groupes dans les opérateurs du département (%).
+      - name: pct_reseau_indep
+        description: Part des réseaux d'indépendants (%).
+      - name: pct_independant
+        description: Part des indépendants sans réseau (%).
+      - name: pct_independant_large
+        description: Part des indépendants au sens large, avec ou sans réseau (%).
+
   - name: marts_funefrance__dc_opfun_dep_2025
     description: >
       Décès 2025 et nombre d'opérateurs de pompes funèbres par département,
@@ -370,12 +403,12 @@ models:
         description: Corrélation ratio brut/standardisé × niveau de vie médian (effet d'âge seul).
 
   # ---------------------------------------------------------------
-  # Décès 2007-2025
+  # Décès 1980-2025
   # ---------------------------------------------------------------
 
   - name: marts_funefrance__deces_dep_annee
     description: >
-      Nombre de décès par département du lieu de décès et par année (2007-2025),
+      Nombre de décès par département du lieu de décès et par année (1980-2025),
       tous sexes et tous âges confondus.
     data_tests:
       - unique_combination:
@@ -395,7 +428,7 @@ models:
 
   - name: marts_funefrance__deces_genre_annee
     description: >
-      Nombre de décès par année (2007-2025) et par sexe, total métropole hors Corse.
+      Nombre de décès par année (1980-2025) et par sexe, total métropole hors Corse.
       Une ligne par année × sexe.
     data_tests:
       - unique_combination:
@@ -413,7 +446,7 @@ models:
 
   - name: marts_funefrance__deces_age_annee
     description: >
-      Nombre de décès par année (2007-2025) et par catégorie d'âge au décès,
+      Nombre de décès par année (1980-2025) et par catégorie d'âge au décès,
       total métropole hors Corse.
     data_tests:
       - unique_combination:
@@ -437,7 +470,7 @@ models:
 
   - name: marts_funefrance__deces_region_annee
     description: >
-      Nombre de décès par région du lieu de décès et par année (2007-2025), tous sexes et tous âges
+      Nombre de décès par région du lieu de décès et par année (1980-2025), tous sexes et tous âges
       confondus. Régions issues du seed seed_funefrance__dep_region (12 régions, métropole hors Corse).
     data_tests:
       - unique_combination:
@@ -621,9 +654,10 @@ models:
     description: >
       Tension structurelle sur l'activité funéraire, pour tous les départements (aucun filtre).
       Trois critères exposés en booléens : population plus âgée que la moyenne (indice de structure
-      par âge 2023 > 1), décès 2025 par opérateur de pompes funèbres supérieurs à la moyenne simple
-      des départements, et surmortalité significative à âge égal (SMR 2023). en_tension = les trois
-      réunis. Années mélangées (2023, 2025) assumées.
+      par âge 2023 > 1), surcharge des opérateurs (décès 2025 par opérateur au-delà du 3e quartile
+      des départements : le quart le plus chargé), et surmortalité significative à âge égal (SMR 2023).
+      en_tension = les trois réunis ; statut = en tension / à étudier (deux critères) / non prioritaire.
+      Années mélangées (2023, 2025) assumées.
     columns:
       - name: dep
         description: "{{ doc('dep_deces') }}"
@@ -666,14 +700,18 @@ models:
         description: "Critère 1 : indice de structure par âge 2023 > 1."
         data_tests:
           - not_null
+      - name: seuil_charge_q3
+        description: 3e quartile des décès par opérateur des départements en 2025 (seuil de surcharge).
       - name: crit_charge_opfun
-        description: "Critère 2 : décès 2025 par opérateur > moyenne simple des départements."
+        description: "Critère 2 (surcharge) : décès 2025 par opérateur au-delà du 3e quartile des départements (seuil_charge_q3)."
         data_tests:
           - not_null
       - name: crit_surmortalite
         description: "Critère 3 : SMR 2023 significativement supérieur à 1."
         data_tests:
           - not_null
+      - name: statut
+        description: "Trois critères = en tension, deux = à étudier, zéro ou un = non prioritaire. Critère manquant = données insuffisantes."
       - name: en_tension
         description: Les trois critères réunis.
         data_tests:
@@ -742,3 +780,122 @@ models:
               arguments:
                 min: 0
                 max: 100
+
+  # ---------------------------------------------------------------
+  # Projection des décès
+  # ---------------------------------------------------------------
+
+  - name: marts_funefrance__taux_mortalite_age5
+    description: >
+      Taux de mortalité par année (2018-2025), sexe et tranche d'âge de 5 ans, France métropolitaine
+      hors Corse. Décès du fichier INSEE rapportés à la population projetée Omphale (même source que la
+      projection, pour la cohérence).
+    columns:
+      - name: annee
+        description: Année.
+      - name: sexe
+        description: Sexe (M / F).
+      - name: age5
+        description: Borne basse de la tranche d'âge de 5 ans (95 = 95 ans et plus).
+      - name: population
+        description: Population de la tranche (projection INSEE Omphale 2022, scénario central).
+      - name: nb_deces
+        description: Décès de la tranche.
+      - name: taux_mortalite
+        description: Taux de mortalité (nb_deces / population), entre 0 et 1.
+        data_tests:
+          - not_null
+
+  - name: marts_funefrance__projection_deces_65
+    description: >
+      Décès des 65 ans et plus : observés 2018-2025 et projetés 2025-2070 selon trois scénarios.
+      Population projetée INSEE (le vieillissement y est porté) × taux de mortalité par sexe et tranche
+      de 5 ans. Taux de départ : moyenne 2024-2025 ; tendance : évolution annuelle observée entre
+      2018-2019 et 2024-2025, propre à chaque âge.
+    columns:
+      - name: annee
+        description: Année (2018-2070).
+        data_tests:
+          - not_null
+          - unique
+      - name: deces_observes
+        description: Décès observés des 65 ans et plus (2018-2025, vide ensuite).
+      - name: pop_65_plus
+        description: Population projetée de 65 ans et plus.
+      - name: pop_85_plus
+        description: Population projetée de 85 ans et plus.
+      - name: proj_taux_figes
+        description: Décès projetés à taux 2024-2025 constants. Plafond.
+      - name: proj_demi_tendance
+        description: >
+          Décès projetés en prolongeant la moitié de la tendance observée. Scénario central, prudent :
+          la baisse récente de la mortalité des grands âges est en partie due à l'effet moisson du Covid.
+      - name: proj_tendance
+        description: Décès projetés en prolongeant la tendance observée. Plancher.
+
+  - name: marts_funefrance__projection_opfun_dep_2040
+    description: >
+      Charge des opérateurs de pompes funèbres en 2040 par département, à offre constante (opérateurs 2025),
+      scénario central. Décès 2040 = décès attendus (population projetée du département par sexe et tranche
+      de 5 ans × taux nationaux projetés) × coefficient de calage sur 2025 (observés / attendus), qui capte
+      la surmortalité et l'effet du lieu de décès.
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: region
+        description: Région du département.
+      - name: nb_opfun_2025
+        description: Opérateurs de pompes funèbres (2025), supposés constants.
+      - name: nb_dc_2025
+        description: Décès observés en 2025 (lieu de décès).
+      - name: nb_dc_2040
+        description: Décès projetés en 2040 (scénario central).
+      - name: evol_charge_pct
+        description: >
+          Progression de la charge (décès par opérateur) 2025 -> 2040 (%). À offre constante, égale à
+          la progression des décès.
+      - name: coef_calage
+        description: >
+          Décès observés 2025 / décès attendus 2025 d'après l'âge de la population. Au-dessus de 1 :
+          surmortalité et/ou décès venus d'autres départements (hôpitaux).
+      - name: avg_dc_opfun_2025
+        description: Décès par opérateur en 2025.
+      - name: avg_dc_opfun_2040
+        description: Décès par opérateur en 2040, à offre constante.
+      - name: reg_avg_dc_opfun_2025
+        description: Décès par opérateur de la région en 2025, sur les totaux régionaux.
+      - name: reg_avg_dc_opfun_2040
+        description: Décès par opérateur de la région en 2040, sur les totaux régionaux (offre constante).
+      - name: reg_evol_charge_pct
+        description: >
+          Progression de la charge de la région 2025 -> 2040 (%). Les totaux régionaux lissent le biais
+          du lieu de décès (décès à l'hôpital d'un département voisin de la même région).
+      - name: age_structure_2040
+        description: >
+          Indice de structure par âge 2040 : décès attendus du département d'après l'âge de sa population
+          projetée, rapportés à ceux qu'il aurait avec le taux brut national. Même lecture que age_structure_2023.
+      - name: crit_pop_agee_2023
+        description: Critère 1 en 2023 (indice de structure par âge > 1).
+      - name: crit_surmortalite_2023
+        description: Critère 2 (SMR 2023 significativement > 1), supposé stable jusqu'en 2040.
+      - name: crit_charge_2025
+        description: Critère de surcharge en 2025 (au-delà du 3e quartile des départements).
+      - name: en_tension_2025
+        description: En tension aujourd'hui (trois critères réunis, cf. dc_opfun_ratiopop).
+      - name: crit_pop_agee_2040
+        description: Critère 1 en 2040 (indice de structure par âge 2040 > 1).
+      - name: crit_charge_2040
+        description: >
+          Critère de surcharge en 2040 : charge 2040 au-delà du seuil de 2025 (seuil_charge_q3, fixe).
+          La capacité d'aujourd'hui sert de référence, cohérent avec l'hypothèse d'offre constante.
+      - name: statut_2025
+        description: Statut 2025 (cf. statut dans dc_opfun_ratiopop).
+      - name: seuil_charge_q3
+        description: Seuil de surcharge de 2025 (3e quartile des décès par opérateur), appliqué aussi à 2040.
+      - name: en_tension_2040
+        description: En tension en 2040 (crit_pop_agee_2040, crit_surmortalite_2023 et crit_charge_2040 réunis).
+      - name: statut_2040
+        description: Statut 2040 (en tension / à étudier / non prioritaire), mêmes règles qu'en 2025.

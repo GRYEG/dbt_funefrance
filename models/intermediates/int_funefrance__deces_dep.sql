@@ -1,5 +1,5 @@
--- Décès par département (lieu du décès), sexe et tranche d'âge, 2007-2025
--- (plage des crémations CNOF / FFC 2007-2024, + 2025 pour les opérateurs funéraires 2025)
+-- Décès par département (lieu du décès), sexe et tranche d'âge, 1980-2025
+-- (les marts de crémations ne retiennent que 2007-2024 par jointure ; 2025 sert aux opérateurs funéraires 2025)
 with
 deces as (select * from {{ ref('stg_funefrance__deces') }})
 
@@ -20,6 +20,6 @@ select
     end as age_category,
     count(*) as nb_deces
 from deces
-where annee between 2007 and 2025
+where annee between 1980 and 2025
 group by dep, annee, sexe, age_category
 order by dep, annee desc, sexe, age_category

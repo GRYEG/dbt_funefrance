@@ -58,7 +58,7 @@ models:
 
   - name: int_funefrance__deces_dep
     description: >
-      Décès par département du lieu de décès, année (2007-2025), sexe et catégorie d'âge
+      Décès par département du lieu de décès, année (1980-2025), sexe et catégorie d'âge
       (découpage en 8 catégories, différent des tranches INSEE de l'analyse 2023).
     data_tests:
       - unique_combination:
@@ -131,3 +131,36 @@ models:
           - unique
       - name: nb_opfun
         description: Nombre d'établissements de pompes funèbres.
+
+  - name: int_funefrance__deces_age5
+    description: >
+      Décès par année (2018-2025), sexe et tranche d'âge de 5 ans, France métropolitaine hors Corse,
+      tous départements réunis. Tranches alignées sur les projections INSEE.
+    columns:
+      - name: annee
+        description: Année du décès.
+      - name: sexe
+        description: Sexe (M / F).
+      - name: age5
+        description: Borne basse de la tranche d'âge de 5 ans (95 = 95 ans et plus).
+      - name: nb_deces
+        description: Nombre de décès.
+
+  - name: int_funefrance__taux_mortalite_projetes
+    description: >
+      Taux de mortalité nationaux projetés par année (2025-2070), sexe et tranche de 5 ans, selon trois
+      scénarios. Taux de départ : moyenne 2024-2025 ; tendance : évolution annuelle observée entre 2018-2019
+      et 2024-2025, propre à chaque âge. Partagé par les projections nationale et départementale.
+    columns:
+      - name: annee
+        description: Année de projection.
+      - name: sexe
+        description: Sexe (M / F).
+      - name: age5
+        description: Borne basse de la tranche d'âge de 5 ans (95 = 95 ans et plus).
+      - name: taux_figes
+        description: Taux 2024-2025 constants (plafond).
+      - name: taux_demi_tendance
+        description: Moitié de la tendance observée prolongée (scénario central).
+      - name: taux_tendance
+        description: Tendance observée prolongée (plancher).
