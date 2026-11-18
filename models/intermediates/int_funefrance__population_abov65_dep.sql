@@ -1,10 +1,10 @@
 -- Population âgée par département, 2023 : 65 ans et plus (vague du papy-boom, générations
 -- 1946-1964) et 75 ans et plus (âges où se concentrent aujourd'hui les décès)
 -- Grain : dep
--- Source : marts_funefrance__recensement_2023 (tranches INSEE Y65T74, Y_GE75)
+-- Source : int_funefrance__recensement_2023 (tranches INSEE Y65T74, Y_GE75)
 
 with
-recensement as (select * from {{ ref('marts_funefrance__recensement_2023') }}),
+recensement as (select * from {{ ref('int_funefrance__recensement_2023') }}),
 
 pop as (
     select

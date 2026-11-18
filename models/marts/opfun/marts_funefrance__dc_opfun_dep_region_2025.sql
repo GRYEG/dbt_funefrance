@@ -4,7 +4,7 @@
 with 
 
 dp as ( select * from {{ ref('marts_funefrance__dc_opfun_dep_2025')}}),
-reg as ( select * from {{ ref('marts_funefrance__dc_opfun_region_2025')}}),
+reg as ( select * from {{ ref('int_funefrance__dc_opfun_region_2025')}}),
 sd as ( select * from {{ ref('seed_funefrance__dep_region')}})
 
 select 

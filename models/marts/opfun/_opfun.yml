@@ -1,0 +1,79 @@
+version: 2
+
+# Marts · Opérateurs funéraires 2025 : décès par point de vente, grands groupes / indépendants. Matérialisé en tables.
+
+models:
+
+  - name: marts_funefrance__dc_opfun_dep_2025
+    description: >
+      Décès 2025 et nombre d'opérateurs de pompes funèbres par département,
+      avec le nombre moyen de décès par opérateur (indicateur de charge).
+    columns:
+      - name: annee
+        description: Année (2025).
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_opfun
+        description: Nombre d'établissements de pompes funèbres.
+      - name: nb_dc
+        description: Nombre de décès dans le département en 2025 (lieu de décès).
+      - name: avg_dc_per_opfun
+        description: Décès par opérateur (nb_dc / nb_opfun). Ne tient pas compte de la taille des opérateurs.
+
+  - name: marts_funefrance__dc_opfun_dep_region_2025
+    description: >
+      Décès 2025 par opérateur de pompes funèbres, pour chaque département et pour sa région,
+      afin de situer la charge d'un département par rapport à celle de sa région.
+    columns:
+      - name: annee
+        description: Année (2025).
+      - name: region
+        description: Région du département (découpage 2016), issue du seed seed_funefrance__dep_region.
+        data_tests:
+          - not_null
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: dep_avg_dc_opfun
+        description: Décès par opérateur dans le département (cf. marts_funefrance__dc_opfun_dep_2025).
+      - name: reg_avg_dc_opfun
+        description: Décès par opérateur dans la région, sur les totaux régionaux (cf. int_funefrance__dc_opfun_region_2025).
+
+  - name: marts_funefrance__opfun_groupes_dep_2025
+    description: >
+      Pompes funèbres 2025 par département, réparties entre grands groupes (OGF, Funecap, Funéplus), réseaux
+      d'indépendants (Le Choix Funéraire, Funéris, Philae, L'Autre Rive) et indépendants, d'après la liste
+      nationale DGCL. Appartenance déduite de la raison sociale : un franchisé sans enseigne dans sa raison
+      sociale est compté indépendant. Dans les départements corrigés par une liste préfectorale, les parts
+      portent sur la liste DGCL (incomplète).
+    columns:
+      - name: annee
+        description: Année (2025).
+      - name: region
+        description: Région du département (seed seed_funefrance__dep_region).
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_opfun
+        description: Pompes funèbres de la liste DGCL (= nb_groupe + nb_reseau_indep + nb_independant).
+      - name: nb_groupe
+        description: Agences des grands groupes OGF, Funecap, Funéplus.
+      - name: nb_reseau_indep
+        description: Agences de réseaux ou coopératives d'entreprises indépendantes.
+      - name: nb_independant
+        description: Opérateurs sans réseau connu.
+      - name: pct_groupe
+        description: Part des grands groupes dans les opérateurs du département (%).
+      - name: pct_reseau_indep
+        description: Part des réseaux d'indépendants (%).
+      - name: pct_independant
+        description: Part des indépendants sans réseau (%).
+      - name: pct_independant_large
+        description: Part des indépendants au sens large, avec ou sans réseau (%).

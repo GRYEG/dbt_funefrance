@@ -1,0 +1,156 @@
+version: 2
+
+# Marts · Crémations et taux de crémation. Matérialisé en tables.
+
+models:
+
+  - name: marts_funefrance__cremations_dep
+    description: >
+      Crémations et crématoriums par département et par année (2007-2024), en retenant pour
+      chaque couple département × année la valeur la plus haute entre CNOF et FFC
+      (les deux sources se sous-estiment chacune selon les années). La source retenue est indiquée.
+      Les valeurs sont NULL quand aucune source ne couvre l'année.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, annee]
+    columns:
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: annee
+        description: "{{ doc('annee') }}"
+        data_tests:
+          - not_null
+      - name: nb_cremations
+        description: Nombre de crémations (maximum CNOF / FFC).
+      - name: source_nb_cremations
+        description: Source retenue pour nb_cremations.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['CNOF', 'FFC']
+      - name: nb_crematoriums
+        description: Nombre de crématoriums (maximum CNOF / FFC).
+      - name: source_nb_crematoriums
+        description: Source retenue pour nb_crematoriums.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['CNOF', 'FFC']
+
+  - name: marts_funefrance__cremations_yyyy
+    description: Total national (métropole hors Corse) des crémations et crématoriums par année.
+    columns:
+      - name: annee
+        description: "{{ doc('annee') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_cremations
+        description: Nombre total de crémations.
+      - name: nb_crematoriums
+        description: Nombre total de crématoriums.
+
+  - name: marts_funefrance__cremations_region
+    description: >
+      Crémations et crématoriums par région et par année (2007-2024), somme des départements de
+      marts_funefrance__cremations_dep. Un département sans donnée est ignoré par la somme :
+      le total régional n'est complet que si nb_dep_avec_donnees = nb_dep_region.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [region, annee]
+    columns:
+      - name: region
+        description: Région (découpage 2016), issue du seed seed_funefrance__dep_region.
+        data_tests:
+          - not_null
+      - name: annee
+        description: "{{ doc('annee') }}"
+        data_tests:
+          - not_null
+      - name: nb_cremations
+        description: Nombre de crémations (somme des départements ayant une donnée).
+      - name: nb_crematoriums
+        description: Nombre de crématoriums (somme des départements ayant une donnée).
+      - name: nb_dep_avec_donnees
+        description: Nombre de départements de la région ayant un nombre de crémations pour l'année.
+      - name: nb_dep_region
+        description: Nombre de départements de la région dans le seed (Île-de-France = 1).
+
+  - name: marts_funefrance__ratio_cremations_deces_dep
+    description: >
+      Taux de crémation (crémations ÷ décès) par département, cumulé sur 2007-2024.
+      Seuls les couples département × année disposant à la fois des crémations et des décès
+      sont comptés. Crémations au lieu du crématorium, décès au lieu du décès : un département
+      sans crématorium envoie ses défunts chez un voisin, dont le taux est gonflé
+      (il peut dépasser 100 %).
+    columns:
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_cremations
+        description: Nombre total de crémations sur les années retenues.
+      - name: nb_deces
+        description: Nombre total de décès sur les mêmes années.
+      - name: taux_cremation_pct
+        description: Taux de crémation en %, arrondi à 2 décimales.
+
+  - name: marts_funefrance__ratio_cremations_deces_annee
+    description: >
+      Taux de crémation (crémations ÷ décès) par année (2007-2024), métropole hors Corse.
+      Seuls les départements disposant à la fois des crémations et des décès pour l'année
+      sont comptés.
+    columns:
+      - name: annee
+        description: "{{ doc('annee') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_cremations
+        description: Nombre total de crémations.
+      - name: nb_deces
+        description: Nombre total de décès dans les mêmes départements.
+      - name: taux_cremation_pct
+        description: Taux de crémation en %, arrondi à 2 décimales.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 100
+
+  - name: marts_funefrance__ratio_cremations_deces_region
+    description: >
+      Taux de crémation (crémations ÷ décès) par région et par année, 2007-2024, pour suivre
+      l'évolution. Numérateur : toutes les crémations des crématoriums de la région. Dénominateur :
+      tous les décès de la région (lieu du décès), y compris les départements sans crématorium,
+      dont les défunts sont incinérés chez un voisin. À l'échelle régionale, ces échanges entre
+      départements se compensent en grande partie.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [region, annee]
+    columns:
+      - name: region
+        description: Région (découpage 2016), issue du seed seed_funefrance__dep_region.
+        data_tests:
+          - not_null
+      - name: annee
+        description: "{{ doc('annee') }}"
+        data_tests:
+          - not_null
+      - name: nb_cremations
+        description: Nombre de crémations réalisées dans la région (0 si aucun crématorium cette année-là).
+      - name: nb_deces
+        description: Nombre de décès dans la région (tous les départements de la région).
+      - name: taux_cremation_pct
+        description: Taux de crémation en %, arrondi à 2 décimales.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 100

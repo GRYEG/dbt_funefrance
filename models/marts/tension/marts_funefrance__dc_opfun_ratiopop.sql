@@ -21,7 +21,7 @@ oreg as ( select * from {{ ref('marts_funefrance__dc_opfun_dep_region_2025') }})
 seuil as ( select distinct percentile_cont(avg_dc_per_opfun, 0.75) over () as seuil_charge_q3 from o),
 
 -- population totale, 65 ans et plus, 75 ans et plus (2023)
-pop as ( select * from {{ ref('marts_funefrance__population_abov65_dep') }}),
+pop as ( select * from {{ ref('int_funefrance__population_abov65_dep') }}),
 
 -- indice de structure par âge 2023 (taux brut / taux standardisé)
 r as ( select * from {{ ref('marts_funefrance__mortalite_dep_std_2023') }}),

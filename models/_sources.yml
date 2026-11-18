@@ -93,3 +93,16 @@ sources:
           Scénario central. Une ligne par département (ZONE, nom en toutes lettres), sexe (SEXE : 1 homme,
           2 femme) et tranche d'âge de 5 ans (TRAGE, de [0;5[ à [95;99+]) ; une colonne par année (POP_2018
           à POP_2070). Valeurs arrondies à la dizaine.
+
+  - name: opfun_datagouv
+    description: >
+      Liste nationale des opérateurs funéraires habilités (LOF), publiée par la DGCL sur data.gouv.fr
+      (version du 30/07/2026). Elle consolide les listes départementales établies par les préfectures
+      (référentiel des opérateurs funéraires, ROF). Source de vérité du comptage des opérateurs.
+    database: daft18-funefrance
+    schema: opfun_datagouv
+    tables:
+      - name: operateurs_habilites_raw
+        description: >
+          Une ligne par établissement habilité : raison sociale, adresse, code postal, contacts et
+          prestations habilitées (libellés de l'art. L2223-19 du CGCT, séparés par des virgules).

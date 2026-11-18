@@ -44,3 +44,29 @@ seeds:
         data_tests:
           - not_null
           - unique
+
+  - name: seed_funefrance__opfun_prefecture
+    description: >
+      Nombre de pompes funèbres d'après la liste publiée par la préfecture (18 départements), prioritaire sur
+      la liste nationale DGCL. Compte : établissements habilités pour l'organisation des obsèques (activité 2 de
+      l'art. L2223-19 du CGCT), habilitation valide à la date de la liste quand elle est lisible, hors régies
+      municipales et crématoriums. Territoire de Belfort : liste sans activités, thanatopraxie et ambulances
+      retirées. Landes non retenues (liste de Dax de 2020).
+    config:
+      column_types:
+        dep: string
+        nb_opfun: int64
+        date_liste: date
+        url: string
+    columns:
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_opfun
+        description: Pompes funèbres d'après la liste préfectorale.
+      - name: date_liste
+        description: Date de mise à jour de la liste préfectorale.
+      - name: url
+        description: Lien vers la liste publiée par la préfecture.

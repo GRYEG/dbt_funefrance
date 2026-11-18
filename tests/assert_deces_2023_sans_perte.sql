@@ -1,7 +1,7 @@
 -- Aucun décès 2023 perdu entre le staging et le mart de mortalité
 -- Les décès 2023 du staging doivent tous se retrouver :
 --   1. dans int_funefrance__deces_2023 (agrégation par département et tranche d'âge) ;
---   2. dans marts_funefrance__mortalite_age_dep_2023 (jointure avec le recensement).
+--   2. dans int_funefrance__mortalite_age_dep_2023 (jointure avec le recensement).
 -- Une perte au point 2 signale un département ou une tranche d'âge présents
 -- dans les décès mais absents du recensement (ou un âge au décès inexploitable).
 
@@ -18,7 +18,7 @@ inter as (
 
 mart as (
     select sum(nb_deces_total) as nb
-    from {{ ref('marts_funefrance__mortalite_age_dep_2023') }})
+    from {{ ref('int_funefrance__mortalite_age_dep_2023') }})
 
 select
     stg.nb   as nb_deces_staging,

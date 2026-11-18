@@ -1,0 +1,87 @@
+version: 2
+
+# Marts · Décès 1980-2025 (par département, âge, genre, région). Matérialisé en tables.
+
+models:
+
+  - name: marts_funefrance__deces_dep_annee
+    description: >
+      Nombre de décès par département du lieu de décès et par année (1980-2025),
+      tous sexes et tous âges confondus.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, annee]
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+      - name: annee
+        description: Année du décès.
+        data_tests:
+          - not_null
+      - name: total_deces
+        description: Nombre de décès.
+
+  - name: marts_funefrance__deces_genre_annee
+    description: >
+      Nombre de décès par année (1980-2025) et par sexe, total métropole hors Corse.
+      Une ligne par année × sexe.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [annee, sexe]
+    columns:
+      - name: annee
+        description: Année du décès.
+        data_tests:
+          - not_null
+      - name: sexe
+        description: Sexe (M / F).
+      - name: total_deces
+        description: Nombre de décès.
+
+  - name: marts_funefrance__deces_age_annee
+    description: >
+      Nombre de décès par année (1980-2025) et par catégorie d'âge au décès,
+      total métropole hors Corse.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [annee, age_category]
+    columns:
+      - name: age_category
+        description: >
+          Catégorie d'âge au décès : 0-4, 5-14, 15-24, 25-34, 35-54, 55-64, 65-84, 85+,
+          ou 'inconnu' si la date de naissance est inexploitable.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['0-4', '5-14', '15-24', '25-34', '35-54', '55-64', '65-84', '85+', 'inconnu']
+      - name: annee
+        description: Année du décès.
+        data_tests:
+          - not_null
+      - name: total_deces
+        description: Nombre de décès.
+
+  - name: marts_funefrance__deces_region_annee
+    description: >
+      Nombre de décès par région du lieu de décès et par année (1980-2025), tous sexes et tous âges
+      confondus. Régions issues du seed seed_funefrance__dep_region (12 régions, métropole hors Corse).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [region, annee]
+    columns:
+      - name: region
+        description: Région du lieu de décès (découpage 2016).
+        data_tests:
+          - not_null
+      - name: annee
+        description: Année du décès.
+        data_tests:
+          - not_null
+      - name: total_deces
+        description: Nombre de décès.
