@@ -1,0 +1,30 @@
+version: 2
+
+# Marts · Population 2023 : structure par âge. Matérialisé en tables.
+
+models:
+
+  - name: marts_funefrance__tranche_age_pct
+    description: >
+      Part de chaque tranche d'âge INSEE dans la population 2023 (recensement),
+      France métropolitaine hors Corse.
+    columns:
+      - name: age_gp
+        description: "{{ doc('age_gp') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: tranche_age
+        description: Libellé INSEE de la tranche d'âge.
+      - name: population
+        description: Population de la tranche (tous départements réunis).
+        data_tests:
+          - not_null
+      - name: pct_population
+        description: Part de la tranche dans la population totale, en %.
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 100
