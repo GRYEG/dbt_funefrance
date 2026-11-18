@@ -101,3 +101,43 @@ seeds:
         description: Décès des habitants du département.
         data_tests:
           - not_null
+
+  - name: seed_funefrance__deces_domicilies_age_dep_2023
+    description: >
+      Décès 2023 par département de résidence du défunt, sexe et groupe d'âges atteints dans l'année (tranches
+      de 5 ans), France métropolitaine hors Corse (94 départements, Île-de-France détaillée). Source : INSEE,
+      Les décès en 2023 et en séries longues, tableau DC1D (données définitives),
+      https://www.insee.fr/fr/statistiques/8233814?sommaire=8233816
+      (fichier : https://www.insee.fr/fr/statistiques/fichier/8233814/DC1D.csv). Totaux par département identiques
+      à seed_funefrance__deces_domicilies_dep pour 2023.
+    config:
+      column_types:
+        dep: string
+        sexe: string
+        grage: string
+        nb_deces: int64
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, sexe, grage]
+    columns:
+      - name: dep
+        description: Code département INSEE ('01' à '95', hors 2A/2B).
+        data_tests:
+          - not_null
+      - name: sexe
+        description: Sexe (M / F, recodé depuis H / F).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['M', 'F']
+      - name: grage
+        description: >
+          Groupe d'âges atteints dans l'année, code INSEE : '000' (moins d'un an), '1_4', '5_9' ... '95_99', '100_PL'.
+        data_tests:
+          - not_null
+      - name: nb_deces
+        description: Décès.
+        data_tests:
+          - not_null

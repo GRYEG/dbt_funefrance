@@ -88,8 +88,10 @@ models:
 
   - name: int_funefrance__deces_2023
     description: >
-      Décès 2023 par département du lieu de décès et tranche d'âge INSEE (mêmes codes que le
-      recensement et Filosofi), avec ventilation par sexe. Base du calcul des taux de mortalité.
+      Décès 2023 par département de résidence du défunt (décès domiciliés INSEE, tableau DC1D) et tranche
+      d'âge INSEE (mêmes codes que le recensement et Filosofi), avec ventilation par sexe. Base du calcul des
+      taux de mortalité. La tranche INSEE 15-19 ans est répartie 3/5 sur Y_LT18 et 2/5 sur Y18T29 : les
+      effectifs de ces deux tranches ne sont pas entiers.
     data_tests:
       - unique_combination:
           arguments:
@@ -98,7 +100,7 @@ models:
       - name: annee
         description: Année du décès (toujours 2023).
       - name: dep
-        description: "{{ doc('dep_deces') }}"
+        description: "{{ doc('dep_domicile') }}"
         data_tests:
           - not_null
       - name: age_gp
@@ -284,9 +286,7 @@ models:
   - name: int_funefrance__mortalite_age_dep_2023
     description: >
       Taux de mortalité 2023 par département et tranche d'âge, pour 1000 habitants
-      (décès ramenés au département de résidence ÷ population résidente). Base de la standardisation.
-      Les décès domiciliés n'existant pas par âge, ceux du département sont répartis selon la structure
-      par âge de ses décès au lieu du décès (nb_deces_lieu × coef_domicile).
+      (décès domiciliés ÷ population résidente : même territoire). Base de la standardisation.
     data_tests:
       - unique_combination:
           arguments:
@@ -306,14 +306,10 @@ models:
         description: "{{ doc('obs_value') }}"
         data_tests:
           - not_null
-      - name: nb_deces_lieu
-        description: Décès 2023 dans la tranche d'âge, au lieu du décès (0 si aucun), avant correction.
-        data_tests:
-          - not_null
       - name: nb_deces_total
         description: >
-          Décès 2023 dans la tranche d'âge ramenés au département de résidence (nb_deces_lieu × coef_domicile
-          de int_funefrance__deces_domicile_dep), arrondi à 0,1 : ce n'est plus un entier.
+          Décès domiciliés 2023 dans la tranche d'âge (0 si aucun), arrondi à 0,1 (Y_LT18 et Y18T29 ne sont
+          pas entiers, cf. int_funefrance__deces_2023).
         data_tests:
           - not_null
       - name: taux_brut_mortalite
@@ -414,8 +410,9 @@ models:
     description: >
       Décès par département de résidence du défunt (décès domiciliés INSEE, seed
       seed_funefrance__deces_domicilies_dep), 2008-2025, face aux décès au lieu du décès du fichier des
-      personnes décédées. Corrige le biais géographique : les départements dotés de CHU « importent » les
-      décès de leurs voisins (Côte-d'Or +14 %, Haute-Vienne +12 % en 2024 ; Eure -18 %, Haute-Saône -17 %).
+      personnes décédées. Base de la charge des opérateurs. Mesure le biais géographique corrigé : les
+      départements dotés de CHU « importent » les décès de leurs voisins (Côte-d'Or +14 %, Haute-Vienne +12 %
+      en 2024 ; Eure -18 %, Haute-Saône -17 %).
     data_tests:
       - unique_combination:
           arguments:
