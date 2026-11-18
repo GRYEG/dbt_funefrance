@@ -11,7 +11,7 @@ dc as (
 
 rc as (
     select *
-    from {{ ref('marts_funefrance__recensement_2023')}})
+    from {{ ref('int_funefrance__recensement_2023')}})
 
 -- on part du recensement (grille complète dep × age_gp) : une tranche sans décès
 -- garde sa ligne avec 0 décès plutôt que de disparaître

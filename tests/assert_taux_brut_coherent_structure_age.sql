@@ -10,11 +10,11 @@ with
 
 taux_age as (
     select dep, age_gp, taux_brut_mortalite
-    from {{ ref('marts_funefrance__mortalite_age_dep_2023') }}),
+    from {{ ref('int_funefrance__mortalite_age_dep_2023') }}),
 
 structure as (
     select dep, age_gp, ratio_trage_popdep
-    from {{ ref('marts_funefrance__recensement_2023') }}),
+    from {{ ref('int_funefrance__recensement_2023') }}),
 
 recompose as (
     select

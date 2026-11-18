@@ -10,7 +10,7 @@
 -- Utilisé par les projections nationales (projection_deces_65) et départementales (projection_opfun_dep_2040).
 
 with
-taux as (select * from {{ ref('marts_funefrance__taux_mortalite_age5') }}),
+taux as (select * from {{ ref('int_funefrance__taux_mortalite_age5') }}),
 
 param as (
     select

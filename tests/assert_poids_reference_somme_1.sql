@@ -10,7 +10,7 @@
 with
 
 m as (
-    select * from {{ ref('marts_funefrance__mortalite_age_dep_2023') }}),
+    select * from {{ ref('int_funefrance__mortalite_age_dep_2023') }}),
 
 poids_ensemble as (
     select

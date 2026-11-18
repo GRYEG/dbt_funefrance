@@ -2,7 +2,7 @@
 -- Grain : age_gp
 -- France métropolitaine hors Corse (tous départements réunis).
 with
-recensement as (select * from {{ ref('marts_funefrance__recensement_2023') }})
+recensement as (select * from {{ ref('int_funefrance__recensement_2023') }})
 
 select
     age_gp,

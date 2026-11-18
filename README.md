@@ -12,49 +12,56 @@ Toutes les tables partagent le même découpage géographique, pour que les join
 - **tranches d'âge INSEE** (`Y_LT18`, `Y18T29`, `Y30T39`, `Y40T49`, `Y50T64`, `Y65T74`, `Y_GE75`)
   pour les décès, le recensement et Filosofi.
 
-## Référentiel des opérateurs funéraires
+## Opérateurs funéraires : source de vérité
 
-Il n'existe pas de liste officielle, centralisée et fiable des pompes funèbres. Le référentiel est donc
-construit en dehors de dbt, en rapprochant trois sources, puis chargé dans BigQuery
-(`raw_data_pf.rapprochement_france`, source du staging `stg_funefrance__opfun_dep_2025`).
+**Une seule source, officielle : les habilitations délivrées par les préfectures.** Un point de vente de
+pompes funèbres est un établissement habilité pour l'**organisation des obsèques** (activité 2 de l'article
+L2223-19 du CGCT). Sont exclus les régies municipales et les crématoriums. C'est l'activité qui compte, pas
+le nom : une marbrerie habilitée pour l'organisation des obsèques est comptée, un ambulancier ou un
+thanatopracteur qui ne l'est pas ne l'est pas.
 
-| Source | Producteur | Version | Volume |
+| Ordre | Source | Couverture | Modèle |
 |---|---|---|---|
-| Base SIRENE, code NAF 96.03Z (services funéraires) | INSEE | extraction du 01/11/2026 | 13 644 établissements actifs |
-| Liste nationale des opérateurs funéraires habilités | préfectures, via data.gouv.fr | version du 30/07/2026 | 9 529 habilitations |
-| Localisateurs d'agences des réseaux : OGF (PFG, Roblot, Dignité Funéraire, Pompes Funèbres de France…), Funécap (Roc Eclerc, France Obsèques, Rebillon), Funéplus, Le Choix Funéraire, Funéris, Philae, L'Autre Rive | sites publics des réseaux | collecte du 02/11/2026 | 3 706 agences |
+| 1 | Liste publiée par la préfecture du département (prioritaire si plus complète) | 18 départements | `seed_funefrance__opfun_prefecture` (nombre, date, lien) |
+| 2 | Liste nationale des opérateurs funéraires habilités (DGCL, data.gouv.fr, 30/07/2026), qui consolide les listes préfectorales (référentiel ROF) | tous les autres | `stg_funefrance__opfun_dgcl` |
 
-**Rapprochement (hors dbt)**
+`int_funefrance__opfun_dep_2025` retient **la plus complète des deux sources** (le plus grand nombre) : les deux
+pèchent par omission (liste préfectorale ancienne, préfecture qui n'alimente pas la liste nationale), presque
+jamais par excès. La colonne `source_comptage` indique laquelle l'emporte. Résultat : **7 539 points de vente, 83 décès 2025 par point de vente.**
 
-1. Toutes les adresses sont géocodées avec la Base Adresse Nationale (API Adresse, data.gouv.fr).
-2. Une même agence présente dans plusieurs sources n'est gardée qu'une fois : le rapprochement se fait sur
-   l'adresse géocodée, la proximité géographique, le nom et le téléphone. La colonne `sources` indique où
-   l'agence a été trouvée, `nb_sources` dans combien de sources, `groupe` / `marque` son réseau éventuel.
-3. Chaque fiche reçoit une catégorie. Sont exclus du comptage : sièges et adresses de domiciliation,
-   crématoriums, thanatopraxie seule, régies municipales, ambulanciers, associations, fiches vides.
-   Sont gardées les catégories `pompes funèbres` (9 495 fiches) et `pompes funèbres (SIRENE seul)`
-   (1 786 fiches : présentes uniquement dans SIRENE, avec une activité de pompes funèbres).
+**Lecture des listes préfectorales.** Chaque préfecture a son format et sa numérotation des activités
+(code 2 ou 3 pour les obsèques, cases cochées, mentions en toutes lettres, scans). Codes de l'article
+L2223-19 : 1 transport des corps, **2 organisation des obsèques**, 3 soins de conservation, 4 housses,
+cercueils et urnes, 6 chambres funéraires, 7 corbillards, 8 personnel et prestations, 9 crématorium
+(ajouté par les préfectures). Les habilitations échues à la date de la liste sont retirées quand la date
+est lisible.
 
-**Traitement dans dbt**
+**Vérification de la liste nationale** contre les listes préfectorales :
 
-| Étape | Modèle | Fiches |
+| | Départements | Liste nationale / liste préfectorale |
 |---|---|---|
-| Référentiel brut, toutes catégories, France entière | source `rapprochement_france` | 15 071 |
-| Catégories « pompes funèbres », France entière | | 11 281 |
-| Métropole hors Corse, Île-de-France regroupée | `stg_funefrance__opfun_dep_2025` | 11 001 |
-| Dédoublonnage complémentaire : une fiche par adresse précise (`adresse_ban` + `code_postal`, géocodage à l'adresse ou à la rue), celle qui apparaît dans le plus de sources ; les fiches localisées seulement à la commune sont toutes gardées | `int_funefrance__opfun_dep_2025` | **10 693** |
+| Liste nationale fiable | Ardennes, Hérault, Ille-et-Vilaine, Maine-et-Loire, Meuse, Pyrénées-Atlantiques, Bas-Rhin, Haut-Rhin, Rhône, Haute-Savoie, Seine-Maritime, Territoire de Belfort | 91 % à 110 % |
+| Liste nationale incomplète | Aisne, Aube, Charente, Loire-Atlantique, Somme, Yonne | 23 % à 85 % |
 
-Sur les 11 001 fiches de l'étape 3, 3 725 ne viennent que d'une source, 4 537 de deux, 2 739 de trois ou plus.
+Les départements où la liste nationale est incomplète ne sont repérables qu'avec leur liste préfectorale :
+ailleurs, un trou de la liste nationale gonfle la charge du département. Côte-d'Or : la préfecture ne publie
+pas de liste (renvoi au dispositif national), le chiffre de la liste nationale n'a pas pu être recoupé.
 
-**Limites du référentiel**
+**Référentiel exploratoire (abandonné pour le comptage).** Un premier référentiel croisait SIRENE (code NAF
+96.03Z), la liste nationale et les localisateurs d'agences des réseaux, rapprochés par adresse, nom et
+téléphone (`int_funefrance__opfun_points_vente`, 10 281 points de vente). Comparé aux listes préfectorales,
+il **surestimait l'offre d'environ 25 %** : établissements SIRENE sans accueil du public, raisons sociales
+des groupes comptées en plus de leurs agences, doublons. Il reste dans le projet pour mémoire.
+
+**Limites**
 
 - Un point de vente n'est pas un volume d'activité : une agence de groupe avec funérarium pèse plus
   qu'un artisan seul.
-- Des doublons ont pu échapper au rapprochement (adresse mal géocodée, nom différent d'une source à l'autre),
-  et les fiches localisées à la commune ne sont pas dédoublonnées.
-- La liste des habilités est incomplète dans certains départements (23 opérateurs dans l'Aisne contre environ
-  67 dans la liste de la préfecture) : c'est pour cela que les trois sources sont croisées.
-- Le référentiel est daté de 2026 ; il sert d'offre « 2025 » face aux décès 2025.
+- Les listes préfectorales n'ont pas toutes la même date (2022 à 2026) ; certaines regroupent plusieurs
+  sites sous une seule habilitation.
+- Département de la liste nationale déduit du code postal de l'établissement.
+- Part des grands groupes (`opfun_groupes_dep_2025`) déduite de la raison sociale : un franchisé qui
+  n'affiche pas l'enseigne est compté indépendant.
 
 ## Organisation
 
@@ -63,31 +70,25 @@ Sur les 11 001 fiches de l'étape 3, 3 725 ne viennent que d'une source, 4 537 d
 | `models/staging` | vues | Nettoyage des sources : typage, périmètre, dédoublonnage |
 | `models/intermediates` | tables | Agrégations par département / année / tranche d'âge |
 | `models/marts` | tables | Tables finales pour l'analyse et la dataviz |
-| `seeds` | tables (`<cible>_seeds`) | Référentiels versionnés en CSV : `seed_funefrance__dep_region` (département → région, 12 régions), `seed_funefrance__dep_nom_insee` (nom INSEE → code département) |
+| `seeds` | tables (`<cible>_seeds`) | Référentiels versionnés en CSV : `seed_funefrance__dep_region` (département → région, 12 régions), `seed_funefrance__dep_nom_insee` (nom INSEE → code département), `seed_funefrance__opfun_prefecture` (pompes funèbres des listes préfectorales) |
 
-Principaux marts :
+Intermediates (briques réutilisées par les marts, à ne pas lire directement pour l'analyse) :
+agrégats des décès (`deces_dep`, `deces_2023`, `deces_age5`), crémations (`cremations_cnof`, `cnof_fcc`),
+opérateurs (`opfun_dep_2025`, `opfun_points_vente` exploratoire, `dc_opfun_region_2025`), population et
+revenus 2023 (`recensement_2023`, `population_abov65_dep`, `nvie_pauvrete_2023`), mortalité par âge
+(`mortalite_age_dep_2023`, `taux_mortalite_age5`, `taux_mortalite_projetes`).
 
-- **Décès** : `deces_dep_annee`, `deces_age_annee`, `deces_genre_annee`, `deces_region_annee` ;
-- **Crémations** : `cremations_dep` (département × année, max CNOF / FFC), `cremations_region`,
-  `cremations_yyyy` (national) ;
-- **Taux de crémation** : `ratio_cremations_deces_dep`, `ratio_cremations_deces_region` (par année),
-  `ratio_cremations_deces_annee` ;
-- **Opérateurs** : `dc_opfun_dep_2025`, `dc_opfun_region_2025`, `dc_opfun_dep_region_2025`
-  (décès par opérateur de pompes funèbres, département et région côte à côte), `opfun_groupes_dep_2025`
-  (part des grands groupes, des réseaux d'indépendants et des indépendants) ;
-- **Population et revenus 2023** : `recensement_2023`, `population_abov65_dep` (65 et 75 ans et plus),
-  `nvie_pauvrete_2023` ;
-- **Mortalité 2023** : `mortalite_age_dep_2023` (taux par âge), `mortalite_dep_std_2023`
-  (taux brut, taux standardisé sur l'âge, ratio), `corr_nvie_mortalite_dep_2023`
-  (corrélations mortalité × niveau de vie / pauvreté, tous âges et 50 ans et plus),
-  `smr_dep_2023` (SMR : surmortalité à âge égal, standardisation indirecte, IC à 95 %) ;
-- **Tensions** : `dc_opfun_ratiopop` (tous les départements, un booléen par critère : population âgée,
-  surcharge des opérateurs au-delà du 3e quartile des départements, surmortalité significative ; colonne
-  `statut` : en tension / à étudier / non prioritaire), `dep_en_tensions` (les trois critères réunis) ;
-- **Projections** (population INSEE Omphale 2022 × taux de mortalité par sexe et tranche de 5 ans, trois
-  scénarios) : `taux_mortalite_age5`, `projection_deces_65` (décès des 65 ans et plus jusqu'en 2070),
-  `projection_opfun_dep_2040` (charge des opérateurs en 2040 à offre constante, statut 2040 avec le seuil
-  de surcharge de 2025).
+Marts, rangés par thème dans `models/marts/<thème>/` (un `_<thème>.yml` par dossier ; le dossier ne change
+ni le nom de la table ni le dataset `<cible>_marts`) :
+
+| Dossier | Marts |
+|---|---|
+| `deces` | `deces_dep_annee`, `deces_age_annee`, `deces_genre_annee`, `deces_region_annee` |
+| `cremations` | `cremations_dep` (département × année, max CNOF / FFC), `cremations_region`, `cremations_yyyy` (national), `ratio_cremations_deces_dep`, `ratio_cremations_deces_region`, `ratio_cremations_deces_annee` |
+| `mortalite` | `mortalite_dep_std_2023` (taux brut, standardisé, ratio), `smr_dep_2023` (surmortalité à âge égal, IC à 95 %), `corr_nvie_mortalite_dep_2023` (mortalité × niveau de vie / pauvreté) |
+| `opfun` | `dc_opfun_dep_2025`, `dc_opfun_dep_region_2025` (décès par pompe funèbre, département et région côte à côte), `opfun_groupes_dep_2025` (grands groupes, réseaux d'indépendants, indépendants) |
+| `projection` | `projection_deces_65` (décès des 65 ans et plus jusqu'en 2070, trois scénarios), `projection_opfun_dep_2040` (charge 2040 à offre constante, statut 2040 au seuil de 2025) |
+| `tension` | `dc_opfun_ratiopop` (tous les départements, un booléen par critère, colonne `statut`), `dep_en_tensions` (synthèse 2025 et 2040 des départements en tension ou à étudier) |
 
 La documentation de chaque modèle et de chaque colonne est dans les fichiers `_*.yml` de chaque couche
 (définitions communes dans `models/_docs.md`). Pour la consulter : `dbt docs generate && dbt docs serve`.

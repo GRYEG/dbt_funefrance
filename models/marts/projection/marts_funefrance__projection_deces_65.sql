@@ -29,7 +29,7 @@ proj as (
 
 obs as (
     select annee, sum(nb_deces) as deces_observes
-    from {{ ref('marts_funefrance__taux_mortalite_age5') }}
+    from {{ ref('int_funefrance__taux_mortalite_age5') }}
     where age5 >= 65
     group by annee)
 

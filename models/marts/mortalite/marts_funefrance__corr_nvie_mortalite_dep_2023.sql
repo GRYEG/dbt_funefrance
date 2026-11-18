@@ -14,7 +14,7 @@ with
 nvp_ens as (
     -- valeurs INSEE '_T' : vrai niveau de vie médian et vrai taux de pauvreté du département
     select dep, niveau_vie_median_eur as nvie, niveau_pauvrete_pct as pauvrete
-    from {{ ref('marts_funefrance__nvie_pauvrete_2023') }}
+    from {{ ref('int_funefrance__nvie_pauvrete_2023') }}
     where age_gp = '_T'),
 
 mort_ens as (
@@ -31,12 +31,12 @@ smr_ens as (
 
 nvp_50 as (
     select dep, age_gp, niveau_vie_median_eur, niveau_pauvrete_pct
-    from {{ ref('marts_funefrance__nvie_pauvrete_2023') }}
+    from {{ ref('int_funefrance__nvie_pauvrete_2023') }}
     where age_gp in ('Y50T64', 'Y65T74', 'Y_GE75')),
 
 pop as (
     select dep, age_gp, obs_value
-    from {{ ref('marts_funefrance__recensement_2023') }}),
+    from {{ ref('int_funefrance__recensement_2023') }}),
 
 nvp_50_dep as (
     -- moyennes pondérées par la population de chaque tranche
@@ -50,7 +50,7 @@ nvp_50_dep as (
     group by dep),
 
 mrt_50 as (
-    select * from {{ ref('marts_funefrance__mortalite_age_dep_2023') }}
+    select * from {{ ref('int_funefrance__mortalite_age_dep_2023') }}
     where age_gp in ('Y50T64', 'Y65T74', 'Y_GE75')),
 
 poids_50 as (

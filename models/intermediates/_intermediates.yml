@@ -115,12 +115,27 @@ models:
       - name: nb_deces_total
         description: Décès, tous sexes (= nb_deces_m + nb_deces_f).
 
+  - name: int_funefrance__opfun_points_vente
+    description: >
+      RÉFÉRENTIEL EXPLORATOIRE, non utilisé pour le comptage (remplacé par la liste DGCL et les listes
+      préfectorales, cf. int_funefrance__opfun_dep_2025). Points de vente de pompes funèbres dédoublonnés, 2025, métropole hors Corse (un par ligne).
+      Fiches à adresse précise : une seule par adresse (celle présente dans le plus de sources).
+      Fiches localisées seulement à la commune : écartées si une fiche précise de la même commune porte
+      le même nom (nom et commune normalisés), gardées sinon. Base commune des comptages d'opérateurs.
+    columns:
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: categorie
+        description: Catégorie du référentiel (pompes funèbres, ou pompes funèbres présentes seulement dans SIRENE).
+
   - name: int_funefrance__opfun_dep_2025
     description: >
-      Nombre d'opérateurs de pompes funèbres par département en 2025.
-      Dédoublonnage : une seule fiche par adresse lorsque l'adresse est précise
-      (celle qui apparaît dans le plus de sources) ; les fiches localisées seulement
-      à la commune sont toutes conservées.
+      Nombre de pompes funèbres par département en 2025. Source de vérité : les habilitations préfectorales.
+      Liste nationale DGCL et, quand elle est disponible, liste publiée par la préfecture
+      (seed_funefrance__opfun_prefecture, 18 départements) : on retient la plus complète des deux.
+      Établissements habilités pour l'organisation des obsèques, hors régies et crématoriums.
     columns:
       - name: annee
         description: Année du référentiel (2025).
@@ -131,6 +146,18 @@ models:
           - unique
       - name: nb_opfun
         description: Nombre d'établissements de pompes funèbres.
+      - name: nb_opfun_dgcl
+        description: Pompes funèbres dans la liste nationale DGCL (avant correction préfectorale).
+      - name: nb_opfun_prefecture
+        description: Pompes funèbres d'après la liste préfectorale, quand elle est disponible.
+      - name: source_comptage
+        description: Source retenue pour nb_opfun, la plus complète des deux (liste nationale DGCL ou liste préfectorale).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['liste nationale DGCL', 'liste préfectorale']
+      - name: date_liste_prefecture
+        description: Date de la liste préfectorale, quand elle est utilisée.
 
   - name: int_funefrance__deces_age5
     description: >
@@ -164,3 +191,213 @@ models:
         description: Moitié de la tendance observée prolongée (scénario central).
       - name: taux_tendance
         description: Tendance observée prolongée (plancher).
+
+  - name: int_funefrance__recensement_2023
+    description: >
+      Population 2023 par département et tranche d'âge INSEE, avec la part de chaque tranche
+      dans la population du département (structure par âge).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, age_gp]
+    columns:
+      - name: annee
+        description: Année du recensement (2023).
+      - name: region
+        description: Région du département (découpage 2016), issue du seed seed_funefrance__dep_region.
+        data_tests:
+          - not_null
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: age_gp
+        description: "{{ doc('age_gp') }}"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Y_LT18', 'Y18T29', 'Y30T39', 'Y40T49', 'Y50T64', 'Y65T74', 'Y_GE75']
+      - name: tranche_age
+        description: Libellé de la tranche d'âge.
+      - name: obs_value
+        description: "{{ doc('obs_value') }}"
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 20000000
+      - name: dep_population
+        description: Population totale du département, toutes tranches d'âge.
+      - name: ratio_trage_popdep
+        description: >
+          Part de la tranche d'âge dans la population du département (obs_value / dep_population),
+          arrondie à 3 décimales. Pyramide des âges propre au département.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 1
+
+  - name: int_funefrance__nvie_pauvrete_2023
+    description: >
+      Niveau de vie médian et taux de pauvreté 2023 par département et tranche d'âge
+      (INSEE Filosofi). La ligne age_gp = '_T' donne les valeurs INSEE pour l'ensemble de la
+      population du département. Pour l'Île-de-France, moyenne simple (non pondérée) des
+      8 départements : approximation.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, age_gp]
+    columns:
+      - name: time_period
+        description: Année des données Filosofi.
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: age_gp
+        description: "{{ doc('age_gp') }}"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Y_LT18', 'Y18T29', 'Y30T39', 'Y40T49', 'Y50T64', 'Y65T74', 'Y_GE75', '_T']
+      - name: tranche_age
+        description: Libellé de la tranche d'âge ('Total' pour _T).
+      - name: niveau_vie_median_eur
+        description: Niveau de vie médian annuel, en euros.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 10000
+                max: 60000
+      - name: niveau_pauvrete_pct
+        description: Taux de pauvreté au seuil de 60 % du niveau de vie médian national, en %.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 100
+
+  - name: int_funefrance__mortalite_age_dep_2023
+    description: >
+      Taux de mortalité 2023 par département et tranche d'âge, pour 1000 habitants
+      (décès au lieu de décès ÷ population résidente). Base de la standardisation.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, age_gp]
+    columns:
+      - name: annee
+        description: Année (2023).
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+      - name: age_gp
+        description: "{{ doc('age_gp') }}"
+        data_tests:
+          - not_null
+      - name: obs_value
+        description: "{{ doc('obs_value') }}"
+        data_tests:
+          - not_null
+      - name: nb_deces_total
+        description: Décès 2023 dans la tranche d'âge (0 si aucun).
+        data_tests:
+          - not_null
+      - name: taux_brut_mortalite
+        description: Taux de mortalité de la tranche d'âge, pour 1000 habitants, arrondi à 2 décimales.
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 1000
+
+  - name: int_funefrance__taux_mortalite_age5
+    description: >
+      Taux de mortalité par année (2018-2025), sexe et tranche d'âge de 5 ans, France métropolitaine
+      hors Corse. Décès du fichier INSEE rapportés à la population projetée Omphale (même source que la
+      projection, pour la cohérence).
+    columns:
+      - name: annee
+        description: Année.
+      - name: sexe
+        description: Sexe (M / F).
+      - name: age5
+        description: Borne basse de la tranche d'âge de 5 ans (95 = 95 ans et plus).
+      - name: population
+        description: Population de la tranche (projection INSEE Omphale 2022, scénario central).
+      - name: nb_deces
+        description: Décès de la tranche.
+      - name: taux_mortalite
+        description: Taux de mortalité (nb_deces / population), entre 0 et 1.
+        data_tests:
+          - not_null
+
+  - name: int_funefrance__population_abov65_dep
+    description: >
+      Population âgée par département en 2023, issue de int_funefrance__recensement_2023 :
+      65 ans et plus (vague du papy-boom, générations 1946-1964, qui entre dans les âges de forte
+      mortalité) et 75 ans et plus (âges où se concentrent aujourd'hui les décès).
+    columns:
+      - name: annee
+        description: Année du recensement (2023).
+      - name: region
+        description: Région du département (découpage 2016), issue du seed seed_funefrance__dep_region.
+        data_tests:
+          - not_null
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: dep_population
+        description: Population totale du département, tous âges.
+      - name: pop_abov_65yo
+        description: Population de 65 ans et plus (tranches INSEE 65-74 et 75+).
+        data_tests:
+          - not_null
+      - name: pct_abov_65yo
+        description: Part des 65 ans et plus dans la population du département, en %, arrondie à 2 décimales.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 100
+      - name: pop_abov_75yo
+        description: Population de 75 ans et plus (tranche INSEE 75+), incluse dans pop_abov_65yo.
+        data_tests:
+          - not_null
+      - name: pct_abov_75yo
+        description: Part des 75 ans et plus dans la population du département, en %, arrondie à 2 décimales.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 100
+
+  - name: int_funefrance__dc_opfun_region_2025
+    description: >
+      Décès 2025 et nombre d'opérateurs de pompes funèbres par région, avec le nombre moyen
+      de décès par opérateur (indicateur de charge), calculé sur les totaux de la région.
+      Régions issues du seed seed_funefrance__dep_region.
+    columns:
+      - name: annee
+        description: Année (2025).
+      - name: region
+        description: Région du lieu de décès (découpage 2016).
+        data_tests:
+          - not_null
+          - unique
+      - name: nb_opfun
+        description: Nombre d'établissements de pompes funèbres dans la région.
+      - name: nb_dc
+        description: Nombre de décès dans la région en 2025 (lieu de décès).
+      - name: avg_dc_per_opfun
+        description: >
+          Décès par opérateur (somme des décès ÷ somme des opérateurs de la région).
+          Ne tient pas compte de la taille des opérateurs.

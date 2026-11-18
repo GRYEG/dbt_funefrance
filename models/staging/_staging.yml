@@ -109,3 +109,22 @@ models:
           - not_null
       - name: population
         description: Population projetée au 1er janvier (arrondie à la dizaine).
+
+  - name: stg_funefrance__opfun_dgcl
+    description: >
+      Établissements funéraires habilités de la liste nationale DGCL (data.gouv.fr, 30/07/2026), France
+      métropolitaine hors Corse, Île-de-France regroupée. Département déduit du code postal. Doublons exacts
+      (raison sociale, adresse, code postal) retirés.
+    columns:
+      - name: dep
+        description: "{{ doc('dep') }}"
+        data_tests:
+          - not_null
+      - name: raison_sociale
+        description: Raison sociale de l'établissement habilité.
+      - name: prestations
+        description: Prestations habilitées (libellés de l'art. L2223-19 du CGCT).
+      - name: organise_obseques
+        description: Habilité pour l'organisation des obsèques (activité qui définit une pompe funèbre).
+      - name: regie
+        description: Service municipal (commune, mairie, régie, CCAS…), exclu du comptage.
