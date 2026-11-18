@@ -1,35 +1,30 @@
 -- Opérateurs de pompes funèbres par département, 2025 : grands groupes / réseaux d'indépendants / indépendants
 -- Grain : dep
--- Source : référentiel rapprochement (colonne groupe renseignée pour les agences des réseaux)
--- Même filtre et même dédoublonnage que int_funefrance__opfun_dep_2025 : nb_opfun est identique.
---   groupe       : OGF (PFG, Roblot, Dignité Funéraire, Pompes Funèbres de France…), Funecap (Roc Eclerc,
---                  France Obsèques, Rebillon), Funéplus
+-- Source : liste nationale DGCL (stg_funefrance__opfun_dgcl), établissements habilités pour l'organisation
+-- des obsèques, hors régies. Appartenance déduite de la raison sociale.
+--   groupe       : OGF (PFG, Roblot, Dignité Funéraire, Pompes Funèbres de France, Henri de Borniol),
+--                  Funecap (Roc Eclerc, France Obsèques, Rebillon), Funéplus
 --   reseau_indep : réseaux et coopératives d'entreprises indépendantes (Le Choix Funéraire, Funéris,
 --                  Philae, L'Autre Rive) : l'enseigne est partagée, le capital reste indépendant
---   independant  : aucune appartenance à un réseau connu
--- Limite : les franchisés (Roc Eclerc notamment) sont comptés dans leur groupe.
+--   independant  : aucune appartenance reconnue dans la raison sociale
+-- Limites : un franchisé qui n'affiche pas l'enseigne dans sa raison sociale est compté indépendant
+-- (part des groupes sous-estimée) ; dans les départements corrigés par une liste préfectorale
+-- (cf. int_funefrance__opfun_dep_2025), les parts sont calculées sur la liste DGCL, incomplète.
 
 with
-opfun as (
-    select * from {{ ref('stg_funefrance__opfun_dep_2025') }}
-    where categorie like '%pompes funèbres%'),
-
 dedup as (
-    select * from opfun
-    where precision_geo in ('adresse', 'rue')
-    qualify row_number() over (partition by adresse_ban, code_postal order by nb_sources desc) = 1
-
-    union all
-
-    select * from opfun
-    where precision_geo not in ('adresse', 'rue') or precision_geo is null),
+    select * from {{ ref('stg_funefrance__opfun_dgcl') }}
+    where organise_obseques and not regie),
 
 typo as (
     select
         dep,
         case
-            when groupe in ('OGF', 'Pompes Funèbres de France (OGF)', 'Funecap', 'Funéplus') then 'groupe'
-            when groupe is not null then 'reseau_indep'
+            when regexp_contains(upper(raison_sociale),
+                r'OGF|PFG|FUNEBRES GENERALES|FUNÈBRES GÉNÉRALES|ROBLOT|DIGNIT|POMPES FUN[EÈ]BRES DE FRANCE|BORNIOL|FUNECAP|ROC.?[EÉ]CLERC|FRANCE OBS[EÈ]QUES|REBILLON|FUN[EÉ]PLUS')
+                then 'groupe'
+            when regexp_contains(upper(raison_sociale), r"CHOIX FUN|FUN[EÉ]RIS|PHILAE|AUTRE RIVE")
+                then 'reseau_indep'
             else 'independant'
         end as type_opfun
     from dedup),

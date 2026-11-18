@@ -10,7 +10,7 @@ with
 
 -- taux de mortalité par département et tranche d'âge
 m as (
-    select * from {{ ref('marts_funefrance__mortalite_age_dep_2023') }}),
+    select * from {{ ref('int_funefrance__mortalite_age_dep_2023') }}),
 
 -- poids de la population de référence : part de chaque tranche d'âge dans la
 -- population de tous les départements réunis (les 7 poids font 1, cf. test

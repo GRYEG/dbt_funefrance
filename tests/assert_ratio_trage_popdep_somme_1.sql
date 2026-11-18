@@ -5,6 +5,6 @@
 select
     dep,
     sum(ratio_trage_popdep) as somme_parts
-from {{ ref('marts_funefrance__recensement_2023') }}
+from {{ ref('int_funefrance__recensement_2023') }}
 group by dep
 having abs(sum(ratio_trage_popdep) - 1) > 0.01

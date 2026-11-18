@@ -1,0 +1,145 @@
+version: 2
+
+# Marts · Mortalité 2023 : taux standardisés, SMR, corrélations avec le niveau de vie. Matérialisé en tables.
+
+models:
+
+  - name: marts_funefrance__mortalite_dep_std_2023
+    description: >
+      Taux de mortalité 2023 par département : taux brut, taux standardisé sur l'âge
+      (standardisation directe, population de référence = métropole hors Corse) et leur rapport.
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: taux_brut
+        description: "{{ doc('taux_brut') }}"
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 50
+      - name: taux_std
+        description: "{{ doc('taux_std') }}"
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0
+                max: 50
+      - name: ratio
+        description: "{{ doc('ratio_std') }}"
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0.3
+                max: 3
+
+  - name: marts_funefrance__smr_dep_2023
+    description: >
+      SMR (ratio standardisé de mortalité) 2023 par département : décès observés rapportés aux
+      décès attendus si le département avait les taux de mortalité par âge de la France
+      métropolitaine hors Corse (standardisation indirecte). Mesure la sur- ou sous-mortalité à âge égal.
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: population
+        description: Population totale du département, recensement INSEE 2023.
+        data_tests:
+          - not_null
+      - name: deces_observes
+        description: Nombre de décès 2023 survenus dans le département.
+        data_tests:
+          - not_null
+      - name: deces_attendus
+        description: "{{ doc('deces_attendus') }}"
+        data_tests:
+          - not_null
+      - name: exces_deces
+        description: Décès observés − décès attendus (négatif en cas de sous-mortalité).
+      - name: smr
+        description: "{{ doc('smr') }}"
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0.3
+                max: 3
+      - name: surmortalite_pct
+        description: (SMR − 1) × 100. Ex. 12,5 = 12,5 % de décès en plus qu'attendu à âge égal.
+      - name: smr_ic95_bas
+        description: "{{ doc('smr_ic95') }}"
+      - name: smr_ic95_haut
+        description: "{{ doc('smr_ic95') }}"
+      - name: significativite
+        description: >
+          'surmortalité' si tout l'intervalle de confiance est au-dessus de 1, 'sous-mortalité' s'il est
+          en dessous, 'non significatif' s'il contient 1.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['surmortalité', 'sous-mortalité', 'non significatif']
+
+  - name: marts_funefrance__corr_nvie_mortalite_dep_2023
+    description: >
+      Corrélations de Pearson, sur les départements, entre mortalité 2023 et niveau de vie /
+      pauvreté. Une ligne par périmètre de population : 'ensemble' (valeurs INSEE tous âges)
+      et '50_ans_et_plus' (moyennes pondérées par la population des tranches 50-64, 65-74, 75+ ;
+      approximation pour le niveau de vie médian). Corrélations écologiques : elles décrivent des
+      territoires, pas des individus.
+    columns:
+      - name: perimetre
+        description: Population étudiée ('ensemble' ou '50_ans_et_plus').
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values: ['ensemble', '50_ans_et_plus']
+      - name: nb_dep
+        description: Nombre de départements entrant dans le calcul.
+      - name: corr_std_pauvrete
+        description: Corrélation taux standardisé × taux de pauvreté (mortalité à âge égal).
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: -1
+                max: 1
+      - name: corr_std_nvie
+        description: Corrélation taux standardisé × niveau de vie médian (mortalité à âge égal).
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: -1
+                max: 1
+      - name: corr_smr_pauvrete
+        description: >
+          Corrélation SMR × taux de pauvreté (surmortalité à âge égal, standardisation indirecte).
+          'ensemble' : SMR de marts_funefrance__smr_dep_2023 ; '50_ans_et_plus' : SMR recalculé sur les 50+.
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: -1
+                max: 1
+      - name: corr_smr_nvie
+        description: Corrélation SMR × niveau de vie médian (surmortalité à âge égal, même SMR que ci-dessus).
+        data_tests:
+          - valeur_entre:
+              arguments:
+                min: -1
+                max: 1
+      - name: corr_brut_pauvrete
+        description: Corrélation taux brut × taux de pauvreté (contient l'effet d'âge).
+      - name: corr_brut_nvie
+        description: Corrélation taux brut × niveau de vie médian (contient l'effet d'âge).
+      - name: corr_ratio_pauvrete
+        description: Corrélation ratio brut/standardisé × taux de pauvreté (effet d'âge seul).
+      - name: corr_ratio_nvie
+        description: Corrélation ratio brut/standardisé × niveau de vie médian (effet d'âge seul).

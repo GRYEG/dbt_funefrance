@@ -14,7 +14,7 @@ Limite connue : les départements dotés de grands hôpitaux « importent » des
 {% docs age_gp %}
 Code de tranche d'âge INSEE :
 `Y_LT18` (< 18 ans), `Y18T29`, `Y30T39`, `Y40T49`, `Y50T64`, `Y65T74`, `Y_GE75` (75 ans ou plus).
-`_T` désigne l'ensemble de la population (tous âges), uniquement dans `marts_funefrance__nvie_pauvrete_2023`.
+`_T` désigne l'ensemble de la population (tous âges), uniquement dans `int_funefrance__nvie_pauvrete_2023`.
 {% enddocs %}
 
 {% docs annee %}

@@ -1,0 +1,126 @@
+version: 2
+
+# Marts · Départements en tension (critères 2025, synthèse 2025-2040). Matérialisé en tables.
+
+models:
+
+  - name: marts_funefrance__dc_opfun_ratiopop
+    description: >
+      Tension structurelle sur l'activité funéraire, pour tous les départements (aucun filtre).
+      Trois critères exposés en booléens : population plus âgée que la moyenne (indice de structure
+      par âge 2023 > 1), surcharge des opérateurs (décès 2025 par opérateur au-delà du 3e quartile
+      des départements : le quart le plus chargé), et surmortalité significative à âge égal (SMR 2023).
+      en_tension = les trois réunis ; statut = en tension / à étudier (deux critères) / non prioritaire.
+      Années mélangées (2023, 2025) assumées.
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: region
+        description: Région du département (indicatif), cf. marts_funefrance__dc_opfun_dep_region_2025.
+        data_tests:
+          - not_null
+      - name: pop_abov_65yo
+        description: Population de 65 ans et plus en 2023 (cf. int_funefrance__population_abov65_dep).
+      - name: pct_abov_65yo
+        description: Part des 65 ans et plus en 2023, en % (cf. int_funefrance__population_abov65_dep).
+      - name: pop_abov_75yo
+        description: Population de 75 ans et plus en 2023 (cf. int_funefrance__population_abov65_dep).
+      - name: pct_abov_75yo
+        description: Part des 75 ans et plus en 2023, en % (cf. int_funefrance__population_abov65_dep).
+      - name: nb_opfun_2025
+        description: Nombre d'établissements de pompes funèbres en 2025.
+      - name: nb_dc_2025
+        description: Nombre de décès dans le département en 2025 (lieu de décès).
+      - name: dep_avg_dc_opfun_2025
+        description: Décès 2025 par opérateur dans le département. Ne tient pas compte de la taille des opérateurs.
+        data_tests:
+          - not_null
+      - name: reg_avg_dc_opfun_2025
+        description: Décès 2025 par opérateur dans la région (totaux régionaux), pour situer le département.
+      - name: age_structure_2023
+        description: "{{ doc('ratio_std') }}"
+        data_tests:
+          - not_null
+      - name: smr_2023
+        description: "{{ doc('smr') }}"
+        data_tests:
+          - not_null
+      - name: smr_significativite
+        description: Significativité du SMR (surmortalité / sous-mortalité / non significatif), cf. smr_dep_2023.
+      - name: crit_pop_agee
+        description: "Critère 1 : indice de structure par âge 2023 > 1."
+        data_tests:
+          - not_null
+      - name: seuil_charge_q3
+        description: 3e quartile des décès par opérateur des départements en 2025 (seuil de surcharge).
+      - name: crit_charge_opfun
+        description: "Critère 2 (surcharge) : décès 2025 par opérateur au-delà du 3e quartile des départements (seuil_charge_q3)."
+        data_tests:
+          - not_null
+      - name: crit_surmortalite
+        description: "Critère 3 : SMR 2023 significativement supérieur à 1."
+        data_tests:
+          - not_null
+      - name: statut
+        description: "Trois critères = en tension, deux = à étudier, zéro ou un = non prioritaire. Critère manquant = données insuffisantes."
+      - name: en_tension
+        description: Les trois critères réunis.
+        data_tests:
+          - not_null
+
+  - name: marts_funefrance__dep_en_tensions
+    description: >
+      Synthèse 2025 et 2040 des départements en tension ou à étudier au moins une des deux années : statuts
+      côte à côte, trajectoire, et colonnes qui les expliquent (âge, surmortalité, charge des opérateurs).
+      2040 : projection à offre constante, seuil de surcharge de 2025.
+    columns:
+      - name: dep
+        description: "{{ doc('dep_deces') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: nom_departement
+        description: Nom du département (Île-de-France regroupée).
+      - name: region
+        description: Région.
+      - name: statut_2025
+        description: En tension / à étudier / non prioritaire en 2025.
+      - name: statut_2040
+        description: En tension / à étudier / non prioritaire en 2040 (offre constante).
+      - name: trajectoire
+        description: Reste en tension, entre en tension, sort de la tension, ou à étudier (aucune tension).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['reste en tension', 'entre en tension', 'sort de la tension', 'à étudier']
+      - name: pct_abov_65yo
+        description: Part des 65 ans et plus (recensement 2023, %).
+      - name: pct_abov_75yo
+        description: Part des 75 ans et plus (recensement 2023, %).
+      - name: age_structure_2023
+        description: Indice de structure par âge 2023 (> 1 = population plus âgée que la moyenne).
+      - name: age_structure_2040
+        description: Indice de structure par âge 2040, sur la population projetée.
+      - name: smr_2023
+        description: Ratio standardisé de mortalité 2023 (> 1 = surmortalité à âge égal).
+      - name: nb_opfun_2025
+        description: Points de vente de pompes funèbres (habilitations préfectorales).
+      - name: source_comptage
+        description: Source du comptage des opérateurs (liste nationale DGCL ou liste préfectorale).
+      - name: nb_dc_2025
+        description: Décès observés en 2025.
+      - name: nb_dc_2040
+        description: Décès projetés en 2040 (scénario central).
+      - name: avg_dc_opfun_2025
+        description: Décès 2025 par point de vente.
+      - name: avg_dc_opfun_2040
+        description: Décès 2040 par point de vente, à offre constante.
+      - name: seuil_charge_q3
+        description: Seuil de surcharge (3e quartile 2025), appliqué aux deux années.
+      - name: evol_charge_pct
+        description: Progression de la charge 2025 -> 2040 (%).
+      - name: reg_evol_charge_pct
+        description: Progression de la charge de la région 2025 -> 2040 (%).

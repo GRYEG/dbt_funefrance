@@ -13,7 +13,7 @@ with
 
 -- décès et population par département et tranche d'âge (grille complète, 0 décès conservés)
 m as (
-    select * from {{ ref('marts_funefrance__mortalite_age_dep_2023') }}),
+    select * from {{ ref('int_funefrance__mortalite_age_dep_2023') }}),
 
 -- taux de mortalité par âge de la population de référence (tous départements réunis)
 taux_reference as (
