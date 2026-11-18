@@ -70,7 +70,7 @@ des groupes comptées en plus de leurs agences, doublons. Il reste dans le proje
 | `models/staging` | vues | Nettoyage des sources : typage, périmètre, dédoublonnage |
 | `models/intermediates` | tables | Agrégations par département / année / tranche d'âge |
 | `models/marts` | tables | Tables finales pour l'analyse et la dataviz |
-| `seeds` | tables (`<cible>_seeds`) | Référentiels versionnés en CSV : `seed_funefrance__dep_region` (département → région, 12 régions), `seed_funefrance__dep_nom_insee` (nom INSEE → code département), `seed_funefrance__opfun_prefecture` (pompes funèbres des listes préfectorales), `seed_funefrance__deces_domicilies_dep` (décès domiciliés INSEE par département, 2008-2025) |
+| `seeds` | tables (`<cible>_seeds`) | Référentiels versionnés en CSV : `seed_funefrance__dep_region` (département → région, 12 régions), `seed_funefrance__dep_nom_insee` (nom INSEE → code département), `seed_funefrance__opfun_prefecture` (pompes funèbres des listes préfectorales), `seed_funefrance__deces_domicilies_dep` (décès domiciliés INSEE par département, 2008-2025), `seed_funefrance__deces_domicilies_age_dep_2023` (décès domiciliés 2023 par sexe et âge, DC1D) |
 
 Intermediates (briques réutilisées par les marts, à ne pas lire directement pour l'analyse) :
 agrégats des décès (`deces_dep`, `deces_2023`, `deces_age5`), crémations (`cremations_cnof`, `cnof_fcc`),
@@ -123,9 +123,9 @@ dbt test --select <modele>     # tests d'un modèle
 
 - Le fichier des personnes décédées rattache les décès au **département du lieu de décès** : les départements
   dotés de grands hôpitaux « importent » les décès de leurs voisins (Côte-d'Or +14 %, Eure -18 % en 2024).
-  **Corrigé** pour la charge des opérateurs (2025 et 2040) et la mortalité 2023 (taux, SMR, structure par âge)
-  avec les **décès domiciliés** INSEE (seed `seed_funefrance__deces_domicilies_dep`). Ces derniers n'existant pas
-  par âge, les décès par âge 2023 sont répartis selon la structure par âge des décès au lieu du décès.
+  **Corrigé** avec les **décès domiciliés** INSEE : totaux par département 2008-2025 pour la charge des
+  opérateurs 2025 et 2040 (seed `seed_funefrance__deces_domicilies_dep`), décès par sexe et âge 2023 (tableau DC1D)
+  pour la mortalité, le SMR et la structure par âge (seed `seed_funefrance__deces_domicilies_age_dep_2023`).
   Restent au lieu du décès : les marts `deces` (séries par âge et sexe depuis 1980) et les taux de crémation,
   dont le numérateur est lui-même compté au lieu du crématorium.
 - Niveau de vie et pauvreté de l'Île-de-France : **moyenne non pondérée** des 8 départements.

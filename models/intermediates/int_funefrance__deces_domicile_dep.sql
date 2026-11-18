@@ -7,8 +7,8 @@
 -- pompes funèbres qui organisent les obsèques.
 --
 -- coef_domicile = décès domiciliés / décès au lieu du décès (> 1 : le département « exporte » ses
--- décès vers les hôpitaux d'un voisin ; < 1 : il les « importe »). Sert à corriger les décès par âge,
--- que l'INSEE ne publie pas par département de résidence (cf. int_funefrance__mortalite_age_dep_2023).
+-- décès vers les hôpitaux d'un voisin ; < 1 : il les « importe ») : mesure du biais corrigé.
+-- Les décès domiciliés par âge (2023, pour la mortalité) viennent du tableau DC1D : cf. int_funefrance__deces_2023.
 
 with
 domicile as (
