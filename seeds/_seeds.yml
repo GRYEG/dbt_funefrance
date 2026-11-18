@@ -70,3 +70,34 @@ seeds:
         description: Date de mise à jour de la liste préfectorale.
       - name: url
         description: Lien vers la liste publiée par la préfecture.
+
+  - name: seed_funefrance__deces_domicilies_dep
+    description: >
+      Décès annuels par département de résidence du défunt (décès domiciliés), 2008-2025, France métropolitaine
+      hors Corse (94 départements, Île-de-France détaillée : le regroupement IDF se fait dans
+      int_funefrance__deces_domicile_dep). Source : INSEE, jeu DS_ETAT_CIVIL_DECES_COMMUNES (millésime 2025,
+      niveau DEP), https://catalogue-donnees.insee.fr/fr/catalogue/recherche/DS_ETAT_CIVIL_DECES_COMMUNES
+      (fichier CSV : https://api.insee.fr/melodi/file/DS_ETAT_CIVIL_DECES_COMMUNES/DS_ETAT_CIVIL_DECES_COMMUNES_2025_CSV_FR).
+      Pas de ventilation par âge ni par sexe.
+    config:
+      column_types:
+        dep: string
+        annee: int64
+        nb_deces: int64
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, annee]
+    columns:
+      - name: dep
+        description: Code département INSEE ('01' à '95', hors 2A/2B).
+        data_tests:
+          - not_null
+      - name: annee
+        description: Année du décès.
+        data_tests:
+          - not_null
+      - name: nb_deces
+        description: Décès des habitants du département.
+        data_tests:
+          - not_null

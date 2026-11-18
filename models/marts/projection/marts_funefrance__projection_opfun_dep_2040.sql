@@ -4,8 +4,8 @@
 -- Méthode (scénario central : moitié de la tendance de mortalité) :
 --   1. décès attendus = Σ population projetée du département (sexe × tranche de 5 ans) × taux national
 --      projeté : la structure par âge du département, et son vieillissement d'ici 2040, sont pris en compte ;
---   2. coefficient de calage = décès observés 2025 / décès attendus 2025 : il capte ce qui n'est pas l'âge
---      (surmortalité, décès comptés au lieu du décès : hôpitaux, EHPAD) et on le suppose stable ;
+--   2. coefficient de calage = décès observés 2025 (domiciliés, au département de résidence) / décès attendus
+--      2025 : il capte ce qui n'est pas l'âge (surmortalité locale) et on le suppose stable ;
 --   3. décès 2040 = décès attendus 2040 × coefficient de calage ;
 --   4. charge 2040 = décès 2040 / opérateurs 2025 (offre constante : « si rien ne bouge ») ;
 --   5. progression de la charge 2025 -> 2040, par département et sur les totaux de la région.
@@ -78,7 +78,7 @@ select
     round(proj.coef_calage, 3) as coef_calage,
     proj.avg_dc_opfun_2025,
     round(proj.nb_dc_2040 / proj.nb_opfun, 2) as avg_dc_opfun_2040,
-    -- même mesure sur les totaux de la région : lisse le biais du lieu de décès (hôpital du département voisin)
+    -- même mesure sur les totaux de la région
     round(sum(proj.nb_dc_2025) over w / sum(proj.nb_opfun) over w, 2) as reg_avg_dc_opfun_2025,
     round(sum(proj.nb_dc_2040) over w / sum(proj.nb_opfun) over w, 2) as reg_avg_dc_opfun_2040,
     round(100 * (sum(proj.nb_dc_2040) over w / sum(proj.nb_dc_2025) over w - 1), 1) as reg_evol_charge_pct,

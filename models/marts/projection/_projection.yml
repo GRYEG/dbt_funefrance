@@ -36,7 +36,7 @@ models:
       Charge des opérateurs de pompes funèbres en 2040 par département, à offre constante (opérateurs 2025),
       scénario central. Décès 2040 = décès attendus (population projetée du département par sexe et tranche
       de 5 ans × taux nationaux projetés) × coefficient de calage sur 2025 (observés / attendus), qui capte
-      la surmortalité et l'effet du lieu de décès.
+      la surmortalité locale. Décès observés domiciliés (département de résidence du défunt).
     columns:
       - name: dep
         description: "{{ doc('dep_deces') }}"
@@ -48,7 +48,7 @@ models:
       - name: nb_opfun_2025
         description: Opérateurs de pompes funèbres (2025), supposés constants.
       - name: nb_dc_2025
-        description: Décès observés en 2025 (lieu de décès).
+        description: Décès observés en 2025 (décès domiciliés, département de résidence).
       - name: nb_dc_2040
         description: Décès projetés en 2040 (scénario central).
       - name: evol_charge_pct
@@ -57,8 +57,8 @@ models:
           la progression des décès.
       - name: coef_calage
         description: >
-          Décès observés 2025 / décès attendus 2025 d'après l'âge de la population. Au-dessus de 1 :
-          surmortalité et/ou décès venus d'autres départements (hôpitaux).
+          Décès observés 2025 (domiciliés) / décès attendus 2025 d'après l'âge de la population. Au-dessus de 1 :
+          surmortalité locale.
       - name: avg_dc_opfun_2025
         description: Décès par opérateur en 2025.
       - name: avg_dc_opfun_2040
@@ -69,8 +69,7 @@ models:
         description: Décès par opérateur de la région en 2040, sur les totaux régionaux (offre constante).
       - name: reg_evol_charge_pct
         description: >
-          Progression de la charge de la région 2025 -> 2040 (%). Les totaux régionaux lissent le biais
-          du lieu de décès (décès à l'hôpital d'un département voisin de la même région).
+          Progression de la charge de la région 2025 -> 2040 (%), sur les totaux régionaux.
       - name: age_structure_2040
         description: >
           Indice de structure par âge 2040 : décès attendus du département d'après l'âge de sa population

@@ -19,7 +19,7 @@ models:
       - name: nb_opfun
         description: Nombre d'établissements de pompes funèbres.
       - name: nb_dc
-        description: Nombre de décès dans le département en 2025 (lieu de décès).
+        description: Nombre de décès 2025 des habitants du département (décès domiciliés).
       - name: avg_dc_per_opfun
         description: Décès par opérateur (nb_dc / nb_opfun). Ne tient pas compte de la taille des opérateurs.
 

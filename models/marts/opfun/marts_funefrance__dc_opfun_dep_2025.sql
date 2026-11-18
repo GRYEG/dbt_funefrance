@@ -6,14 +6,14 @@
 with 
 opfun as (select * from {{ ref('int_funefrance__opfun_dep_2025')}}),
 
+-- décès 2025 au département de résidence du défunt (et non au lieu du décès : cf. int_funefrance__deces_domicile_dep)
 dc as (
-    select 
+    select
         annee,
         dep,
-        sum(nb_deces) as nb_dc
-    from {{ ref('int_funefrance__deces_dep')}}
-    where annee = 2025
-    group by annee, dep)
+        nb_deces_domicile as nb_dc
+    from {{ ref('int_funefrance__deces_domicile_dep')}}
+    where annee = 2025)
 
 select
     d.annee,
