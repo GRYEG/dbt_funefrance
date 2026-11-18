@@ -55,7 +55,7 @@ models:
         data_tests:
           - not_null
       - name: deces_observes
-        description: Nombre de décès 2023 survenus dans le département.
+        description: Décès 2023 des habitants du département (ramenés au département de résidence, cf. int_funefrance__mortalite_age_dep_2023).
         data_tests:
           - not_null
       - name: deces_attendus

@@ -284,7 +284,9 @@ models:
   - name: int_funefrance__mortalite_age_dep_2023
     description: >
       Taux de mortalité 2023 par département et tranche d'âge, pour 1000 habitants
-      (décès au lieu de décès ÷ population résidente). Base de la standardisation.
+      (décès ramenés au département de résidence ÷ population résidente). Base de la standardisation.
+      Les décès domiciliés n'existant pas par âge, ceux du département sont répartis selon la structure
+      par âge de ses décès au lieu du décès (nb_deces_lieu × coef_domicile).
     data_tests:
       - unique_combination:
           arguments:
@@ -293,7 +295,7 @@ models:
       - name: annee
         description: Année (2023).
       - name: dep
-        description: "{{ doc('dep_deces') }}"
+        description: "{{ doc('dep_domicile') }}"
         data_tests:
           - not_null
       - name: age_gp
@@ -304,8 +306,14 @@ models:
         description: "{{ doc('obs_value') }}"
         data_tests:
           - not_null
+      - name: nb_deces_lieu
+        description: Décès 2023 dans la tranche d'âge, au lieu du décès (0 si aucun), avant correction.
+        data_tests:
+          - not_null
       - name: nb_deces_total
-        description: Décès 2023 dans la tranche d'âge (0 si aucun).
+        description: >
+          Décès 2023 dans la tranche d'âge ramenés au département de résidence (nb_deces_lieu × coef_domicile
+          de int_funefrance__deces_domicile_dep), arrondi à 0,1 : ce n'est plus un entier.
         data_tests:
           - not_null
       - name: taux_brut_mortalite
@@ -389,15 +397,53 @@ models:
       - name: annee
         description: Année (2025).
       - name: region
-        description: Région du lieu de décès (découpage 2016).
+        description: Région (découpage 2016).
         data_tests:
           - not_null
           - unique
       - name: nb_opfun
         description: Nombre d'établissements de pompes funèbres dans la région.
       - name: nb_dc
-        description: Nombre de décès dans la région en 2025 (lieu de décès).
+        description: Nombre de décès 2025 des habitants de la région (décès domiciliés).
       - name: avg_dc_per_opfun
         description: >
           Décès par opérateur (somme des décès ÷ somme des opérateurs de la région).
           Ne tient pas compte de la taille des opérateurs.
+
+  - name: int_funefrance__deces_domicile_dep
+    description: >
+      Décès par département de résidence du défunt (décès domiciliés INSEE, seed
+      seed_funefrance__deces_domicilies_dep), 2008-2025, face aux décès au lieu du décès du fichier des
+      personnes décédées. Corrige le biais géographique : les départements dotés de CHU « importent » les
+      décès de leurs voisins (Côte-d'Or +14 %, Haute-Vienne +12 % en 2024 ; Eure -18 %, Haute-Saône -17 %).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [dep, annee]
+    columns:
+      - name: dep
+        description: "{{ doc('dep_domicile') }}"
+        data_tests:
+          - not_null
+      - name: annee
+        description: Année du décès (2008-2025).
+        data_tests:
+          - not_null
+      - name: nb_deces_domicile
+        description: Décès des habitants du département (décès domiciliés INSEE).
+        data_tests:
+          - not_null
+      - name: nb_deces_lieu
+        description: Décès survenus dans le département (fichier des personnes décédées, cf. int_funefrance__deces_dep).
+        data_tests:
+          - not_null
+      - name: coef_domicile
+        description: >
+          nb_deces_domicile / nb_deces_lieu. Au-dessus de 1 : le département « exporte » des décès vers les
+          hôpitaux d'un voisin ; en dessous : il en « importe ».
+        data_tests:
+          - not_null
+          - valeur_entre:
+              arguments:
+                min: 0.5
+                max: 1.5

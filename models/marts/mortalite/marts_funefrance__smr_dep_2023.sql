@@ -7,7 +7,8 @@
 --   smr > 1 : surmortalité ; smr < 1 : sous-mortalité (à structure par âge égale)
 -- Intervalle de confiance à 95 % : approximation log-normale, nb de décès supposé poissonnien
 --   ic = smr × exp(± 1,96 / racine(deces_observes))
--- Limite : décès au lieu de décès, population au lieu de résidence (cf. README).
+-- Décès ramenés au département de résidence (cf. int_funefrance__mortalite_age_dep_2023) : décès et
+-- population portent sur le même territoire.
 
 with
 

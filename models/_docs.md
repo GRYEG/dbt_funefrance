@@ -9,6 +9,13 @@ Ce découpage est commun à tout le projet pour que les jointures entre sources 
 Département **du lieu de décès** (et non du lieu de résidence), selon le même découpage que `dep`
 (métropole hors Corse, Île-de-France regroupée sous `IDF`).
 Limite connue : les départements dotés de grands hôpitaux « importent » des décès de résidents voisins.
+Les indicateurs de charge des opérateurs et de mortalité utilisent donc les décès domiciliés (`dep_domicile`).
+{% enddocs %}
+
+{% docs dep_domicile %}
+Département **de résidence du défunt** (décès domiciliés INSEE), selon le même découpage que `dep`
+(métropole hors Corse, Île-de-France regroupée sous `IDF`). Corrige le biais du lieu de décès : un décès
+au CHU d'un département voisin revient au département où vivait le défunt.
 {% enddocs %}
 
 {% docs age_gp %}
@@ -54,7 +61,7 @@ population de la tranche × taux de mortalité de référence de la tranche.
 (standardisation **indirecte** sur l'âge).
 > 1 : **surmortalité** à âge égal ; < 1 : sous-mortalité. Exemple : 1,12 = 12 % de décès en plus qu'attendu.
 Contrairement à `ratio` (effet de l'âge seul), le SMR neutralise l'âge et mesure ce qui reste.
-Limite : décès au lieu de décès, population au lieu de résidence.
+Décès ramenés au département de résidence : décès et population portent sur le même territoire.
 {% enddocs %}
 
 {% docs smr_ic95 %}
