@@ -136,7 +136,7 @@ models:
     description: >
       Nombre de pompes funèbres par département en 2025. Source de vérité : les habilitations préfectorales.
       Liste nationale DGCL et, quand elle est disponible, liste publiée par la préfecture
-      (seed_funefrance__opfun_prefecture, 18 départements) : on retient la plus complète des deux.
+      (seed_funefrance__opfun_prefecture, 19 départements) : on retient la plus complète des deux.
       Établissements habilités pour l'organisation des obsèques, hors régies et crématoriums.
     columns:
       - name: annee

@@ -1,14 +1,15 @@
 -- Tension structurelle sur l'activité funéraire, par département
 -- Grain : dep (tous les départements, aucun filtre : le filtre se fait dans la dataviz)
 -- Trois critères, chacun exposé en booléen :
---   1. crit_pop_agee        : population plus âgée que la moyenne, indice de structure par âge 2023 > 1
+--   1. crit_charge_opfun    : surcharge des opérateurs : décès 2025 par opérateur au-delà du seuil de Tukey
+--                             (Q3 + 1,5 × écart interquartile des départements) : une charge anormalement haute ;
+--   2. crit_pop_agee        : population plus âgée que la moyenne, indice de structure par âge 2023 > 1
 --                             (davantage de décès uniquement dus à l'âge de la population) ;
---   2. crit_charge_opfun    : surcharge des opérateurs : décès 2025 par opérateur au-delà du 3e quartile des
---                             départements (le quart des départements les plus chargés) ;
 --   3. crit_surmortalite    : surmortalité significative à âge égal (SMR 2023 significativement > 1).
--- en_tension = les trois critères réunis.
--- statut : en tension (3 critères) / à étudier (exactement 2, quelle que soit la paire) /
---          non prioritaire (0 ou 1) / données insuffisantes (au moins un critère inconnu).
+-- en_tension = surcharge (critère 1) ; les critères 2 et 3 qualifient la tension :
+-- statut : tension prioritaire (âge et surmortalité) / tension et vieillissement (âge seul) /
+--          tension et surmortalité (surmortalité seule) / tension (ni l'un ni l'autre) /
+--          pas de surcharge / données insuffisantes (un critère inconnu chez un département en surcharge).
 -- Années mélangées assumées : la structure par âge (recensement 2023) évolue lentement.
 
 with
@@ -17,8 +18,13 @@ with
 o as ( select * from {{ ref('marts_funefrance__dc_opfun_dep_2025') }}),
 oreg as ( select * from {{ ref('marts_funefrance__dc_opfun_dep_region_2025') }}),
 
--- seuil du critère 2 : 3e quartile des départements (au-delà = le quart des départements les plus chargés)
-seuil as ( select distinct percentile_cont(avg_dc_per_opfun, 0.75) over () as seuil_charge_q3 from o),
+-- seuil du critère 1 : barrière haute de Tukey, Q3 + 1,5 × (Q3 - Q1) sur les départements
+quartiles as (
+    select distinct
+        percentile_cont(avg_dc_per_opfun, 0.25) over () as q1,
+        percentile_cont(avg_dc_per_opfun, 0.75) over () as q3
+    from o),
+seuil as ( select q3 + 1.5 * (q3 - q1) as seuil_surcharge from quartiles),
 
 -- population totale, 65 ans et plus, 75 ans et plus (2023)
 pop as ( select * from {{ ref('int_funefrance__population_abov65_dep') }}),
@@ -48,8 +54,8 @@ criteres as (
         smr.significativite as smr_significativite,
         -- critères de tension
         r.ratio > 1 as crit_pop_agee,
-        round(seuil.seuil_charge_q3, 2) as seuil_charge_q3,
-        o.avg_dc_per_opfun > seuil.seuil_charge_q3 as crit_charge_opfun,
+        round(seuil.seuil_surcharge, 2) as seuil_surcharge,
+        o.avg_dc_per_opfun > seuil.seuil_surcharge as crit_charge_opfun,
         smr.significativite = 'surmortalité' as crit_surmortalite
     from o
     cross join seuil
@@ -61,15 +67,7 @@ criteres as (
 
 select
     *,
-    crit_pop_agee and crit_charge_opfun and crit_surmortalite as en_tension,
-    case
-        when crit_pop_agee is null or crit_charge_opfun is null or crit_surmortalite is null
-            then 'données insuffisantes'
-        when crit_pop_agee and crit_charge_opfun and crit_surmortalite then 'en tension'
-        when (crit_pop_agee and crit_charge_opfun)
-          or (crit_charge_opfun and crit_surmortalite)
-          or (crit_pop_agee and crit_surmortalite) then 'à étudier'
-        else 'non prioritaire'
-    end as statut
+    crit_charge_opfun as en_tension,
+    {{ statut_tension('crit_charge_opfun', 'crit_pop_agee', 'crit_surmortalite') }} as statut
 from criteres
 order by age_structure_2023 desc

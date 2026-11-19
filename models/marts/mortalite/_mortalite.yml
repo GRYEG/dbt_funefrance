@@ -44,6 +44,8 @@ models:
       SMR (ratio standardisé de mortalité) 2023 par département : décès observés rapportés aux
       décès attendus si le département avait les taux de mortalité par âge de la France
       métropolitaine hors Corse (standardisation indirecte). Mesure la sur- ou sous-mortalité à âge égal.
+      Limite : la tranche 75 ans et plus est ouverte ; dans les départements très âgés, l'âge plus élevé
+      à l'intérieur de cette tranche n'est pas neutralisé et peut gonfler le SMR.
     columns:
       - name: dep
         description: "{{ doc('dep_deces') }}"

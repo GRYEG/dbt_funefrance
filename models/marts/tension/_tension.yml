@@ -7,10 +7,10 @@ models:
   - name: marts_funefrance__dc_opfun_ratiopop
     description: >
       Tension structurelle sur l'activité funéraire, pour tous les départements (aucun filtre).
-      Trois critères exposés en booléens : population plus âgée que la moyenne (indice de structure
-      par âge 2023 > 1), surcharge des opérateurs (décès 2025 par opérateur au-delà du 3e quartile
-      des départements : le quart le plus chargé), et surmortalité significative à âge égal (SMR 2023).
-      en_tension = les trois réunis ; statut = en tension / à étudier (deux critères) / non prioritaire.
+      Trois critères exposés en booléens : surcharge des opérateurs (décès 2025 par opérateur au-delà du
+      seuil de Tukey, Q3 + 1,5 × écart interquartile des départements), population plus âgée que la moyenne
+      (indice de structure par âge 2023 > 1) et surmortalité significative à âge égal (SMR 2023).
+      en_tension = surcharge ; statut = la surcharge qualifiée par l'âge et la surmortalité.
       Années mélangées (2023, 2025) assumées.
     columns:
       - name: dep
@@ -51,29 +51,36 @@ models:
       - name: smr_significativite
         description: Significativité du SMR (surmortalité / sous-mortalité / non significatif), cf. smr_dep_2023.
       - name: crit_pop_agee
-        description: "Critère 1 : indice de structure par âge 2023 > 1."
+        description: "Critère d'âge : indice de structure par âge 2023 > 1."
         data_tests:
           - not_null
-      - name: seuil_charge_q3
-        description: 3e quartile des décès par opérateur des départements en 2025 (seuil de surcharge).
+      - name: seuil_surcharge
+        description: "Seuil de surcharge 2025 : barrière haute de Tukey des décès par opérateur des départements, Q3 + 1,5 × (Q3 - Q1)."
       - name: crit_charge_opfun
-        description: "Critère 2 (surcharge) : décès 2025 par opérateur au-delà du 3e quartile des départements (seuil_charge_q3)."
+        description: "Critère de surcharge : décès 2025 par opérateur au-delà du seuil de Tukey (seuil_surcharge)."
         data_tests:
           - not_null
       - name: crit_surmortalite
-        description: "Critère 3 : SMR 2023 significativement supérieur à 1."
+        description: "Critère de surmortalité : SMR 2023 significativement supérieur à 1."
         data_tests:
           - not_null
       - name: statut
-        description: "Trois critères = en tension, deux = à étudier, zéro ou un = non prioritaire. Critère manquant = données insuffisantes."
+        description: >
+          Département en surcharge : tension prioritaire (âge et surmortalité), tension et vieillissement (âge seul),
+          tension et surmortalité (surmortalité seule) ou tension (ni l'un ni l'autre). Sinon : pas de surcharge.
+          Critère manquant = données insuffisantes (macro statut_tension).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['tension prioritaire', 'tension et vieillissement', 'tension et surmortalité', 'tension', 'pas de surcharge', 'données insuffisantes']
       - name: en_tension
-        description: Les trois critères réunis.
+        description: En surcharge (crit_charge_opfun), quelle que soit la qualification.
         data_tests:
           - not_null
 
   - name: marts_funefrance__dep_en_tensions
     description: >
-      Synthèse 2025 et 2040 des départements en tension ou à étudier au moins une des deux années : statuts
+      Synthèse 2025 et 2040 des départements en tension (en surcharge) au moins une des deux années : statuts
       côte à côte, trajectoire, et colonnes qui les expliquent (âge, surmortalité, charge des opérateurs).
       2040 : projection à offre constante, seuil de surcharge de 2025.
     columns:
@@ -87,15 +94,15 @@ models:
       - name: region
         description: Région.
       - name: statut_2025
-        description: En tension / à étudier / non prioritaire en 2025.
+        description: Statut 2025 (cf. statut dans dc_opfun_ratiopop).
       - name: statut_2040
-        description: En tension / à étudier / non prioritaire en 2040 (offre constante).
+        description: Statut 2040 (offre constante), mêmes modalités qu'en 2025.
       - name: trajectoire
-        description: Reste en tension, entre en tension, sort de la tension, ou à étudier (aucune tension).
+        description: Reste en tension, entre en tension ou sort de la tension (surcharge 2025 vs 2040).
         data_tests:
           - accepted_values:
               arguments:
-                values: ['reste en tension', 'entre en tension', 'sort de la tension', 'à étudier']
+                values: ['reste en tension', 'entre en tension', 'sort de la tension']
       - name: pct_abov_65yo
         description: Part des 65 ans et plus (recensement 2023, %).
       - name: pct_abov_75yo
@@ -118,8 +125,8 @@ models:
         description: Décès 2025 par point de vente.
       - name: avg_dc_opfun_2040
         description: Décès 2040 par point de vente, à offre constante.
-      - name: seuil_charge_q3
-        description: Seuil de surcharge (3e quartile 2025), appliqué aux deux années.
+      - name: seuil_surcharge
+        description: Seuil de surcharge (seuil de Tukey 2025), appliqué aux deux années.
       - name: evol_charge_pct
         description: Progression de la charge 2025 -> 2040 (%).
       - name: reg_evol_charge_pct

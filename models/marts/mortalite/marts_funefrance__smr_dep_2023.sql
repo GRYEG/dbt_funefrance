@@ -9,6 +9,11 @@
 --   ic = smr × exp(± 1,96 / racine(deces_observes))
 -- Décès domiciliés (département de résidence du défunt, tableau INSEE DC1D) : décès et population
 -- portent sur le même territoire.
+--
+-- Limite : la dernière tranche d'âge est ouverte (75 ans et plus). Un département dont les 75 ans et plus
+-- sont plus âgés que la moyenne (davantage de 85-90 ans) a mécaniquement plus de décès dans cette tranche :
+-- ce reste d'effet d'âge passe dans le SMR, qui peut être gonflé dans les départements très âgés.
+-- Ex. Creuse 2023 : SMR 1,216, dont les trois quarts de l'excès (253 décès sur 340) chez les 75 ans et plus.
 
 with
 

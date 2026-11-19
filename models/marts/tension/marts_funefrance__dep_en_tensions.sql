@@ -1,7 +1,8 @@
--- Synthèse des départements en tension ou à étudier, en 2025 et en 2040
--- Grain : dep (départements en tension ou à étudier au moins une des deux années)
+-- Synthèse des départements en tension, en 2025 et en 2040
+-- Grain : dep (départements en tension au moins une des deux années)
 -- Statuts (cf. marts_funefrance__dc_opfun_ratiopop et marts_funefrance__projection_opfun_dep_2040) :
---   en tension = population âgée + surmortalité + surcharge des opérateurs ; à étudier = deux critères sur trois.
+--   en tension = surcharge des opérateurs (seuil de Tukey), qualifiée par l'âge et la surmortalité :
+--   tension prioritaire / tension et vieillissement / tension et surmortalité / tension.
 -- 2040 : projection à offre constante, seuil de surcharge de 2025.
 
 with
@@ -24,10 +25,9 @@ select
     p.statut_2025,
     p.statut_2040,
     case
-        when p.statut_2025 = 'en tension' and p.statut_2040 = 'en tension' then 'reste en tension'
-        when p.statut_2025 != 'en tension' and p.statut_2040 = 'en tension' then 'entre en tension'
-        when p.statut_2025 = 'en tension' and p.statut_2040 != 'en tension' then 'sort de la tension'
-        else 'à étudier'
+        when p.en_tension_2025 and p.en_tension_2040 then 'reste en tension'
+        when p.en_tension_2040 then 'entre en tension'
+        else 'sort de la tension'
     end as trajectoire,
     -- demande : âge et surmortalité
     r.pct_abov_65yo,
@@ -42,7 +42,7 @@ select
     p.nb_dc_2040,
     p.avg_dc_opfun_2025,
     p.avg_dc_opfun_2040,
-    p.seuil_charge_q3,
+    p.seuil_surcharge,
     p.evol_charge_pct,
     p.reg_evol_charge_pct
 from p
@@ -50,8 +50,10 @@ left join r using (dep)
 left join o using (dep)
 left join s using (dep)
 left join noms using (dep)
-where p.statut_2025 in ('en tension', 'à étudier') or p.statut_2040 in ('en tension', 'à étudier')
+where p.en_tension_2025 or p.en_tension_2040
 order by
-    case p.statut_2025 when 'en tension' then 0 else 1 end,
-    case p.statut_2040 when 'en tension' then 0 when 'à étudier' then 1 else 2 end,
+    case when p.en_tension_2025 then 0 else 1 end,
+    case p.statut_2040
+        when 'tension prioritaire' then 0 when 'tension et vieillissement' then 1
+        when 'tension et surmortalité' then 2 else 3 end,
     p.avg_dc_opfun_2040 desc
