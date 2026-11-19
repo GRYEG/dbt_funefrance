@@ -1,15 +1,17 @@
 -- Tension structurelle sur l'activité funéraire, par département
 -- Grain : dep (tous les départements, aucun filtre : le filtre se fait dans la dataviz)
 -- Trois critères, chacun exposé en booléen :
---   1. crit_charge_opfun    : surcharge des opérateurs : décès 2025 par opérateur au-delà du seuil de Tukey
+--   1. crit_charge_opfun    : forte charge des opérateurs : décès 2025 par opérateur au-delà du seuil de Tukey
 --                             (Q3 + 1,5 × écart interquartile des départements) : une charge anormalement haute ;
 --   2. crit_pop_agee        : population plus âgée que la moyenne, indice de structure par âge 2023 > 1
 --                             (davantage de décès uniquement dus à l'âge de la population) ;
 --   3. crit_surmortalite    : surmortalité significative à âge égal (SMR 2023 significativement > 1).
--- en_tension = surcharge (critère 1) ; les critères 2 et 3 qualifient la tension :
+-- en_tension = forte charge (critère 1) ; les critères 2 et 3 qualifient la tension :
 -- statut : tension prioritaire (âge et surmortalité) / tension et vieillissement (âge seul) /
 --          tension et surmortalité (surmortalité seule) / tension (ni l'un ni l'autre) /
---          pas de surcharge / données insuffisantes (un critère inconnu chez un département en surcharge).
+--          pas de forte charge / données insuffisantes (un critère inconnu chez un département à forte charge).
+-- Forte charge = relative aux autres départements, pas une surcharge avérée : capacités des opérateurs
+-- (chambres funéraires, frigos, véhicules, personnel) et saisonnalité des décès non mesurées.
 -- Années mélangées assumées : la structure par âge (recensement 2023) évolue lentement.
 
 with
@@ -24,7 +26,7 @@ quartiles as (
         percentile_cont(avg_dc_per_opfun, 0.25) over () as q1,
         percentile_cont(avg_dc_per_opfun, 0.75) over () as q3
     from o),
-seuil as ( select q3 + 1.5 * (q3 - q1) as seuil_surcharge from quartiles),
+seuil as ( select q3 + 1.5 * (q3 - q1) as seuil_forte_charge from quartiles),
 
 -- population totale, 65 ans et plus, 75 ans et plus (2023)
 pop as ( select * from {{ ref('int_funefrance__population_abov65_dep') }}),
@@ -54,8 +56,8 @@ criteres as (
         smr.significativite as smr_significativite,
         -- critères de tension
         r.ratio > 1 as crit_pop_agee,
-        round(seuil.seuil_surcharge, 2) as seuil_surcharge,
-        o.avg_dc_per_opfun > seuil.seuil_surcharge as crit_charge_opfun,
+        round(seuil.seuil_forte_charge, 2) as seuil_forte_charge,
+        o.avg_dc_per_opfun > seuil.seuil_forte_charge as crit_charge_opfun,
         smr.significativite = 'surmortalité' as crit_surmortalite
     from o
     cross join seuil

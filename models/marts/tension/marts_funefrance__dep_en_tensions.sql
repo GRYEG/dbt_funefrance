@@ -1,9 +1,9 @@
 -- Synthèse des départements en tension, en 2025 et en 2040
 -- Grain : dep (départements en tension au moins une des deux années)
 -- Statuts (cf. marts_funefrance__dc_opfun_ratiopop et marts_funefrance__projection_opfun_dep_2040) :
---   en tension = surcharge des opérateurs (seuil de Tukey), qualifiée par l'âge et la surmortalité :
+--   en tension = forte charge des opérateurs (seuil de Tukey), qualifiée par l'âge et la surmortalité :
 --   tension prioritaire / tension et vieillissement / tension et surmortalité / tension.
--- 2040 : projection à offre constante, seuil de surcharge de 2025.
+-- 2040 : projection à offre constante, seuil de forte charge de 2025.
 
 with
 p as (select * from {{ ref('marts_funefrance__projection_opfun_dep_2040') }}),
@@ -42,7 +42,7 @@ select
     p.nb_dc_2040,
     p.avg_dc_opfun_2025,
     p.avg_dc_opfun_2040,
-    p.seuil_surcharge,
+    p.seuil_forte_charge,
     p.evol_charge_pct,
     p.reg_evol_charge_pct
 from p

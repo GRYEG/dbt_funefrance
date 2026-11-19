@@ -13,7 +13,7 @@
 --   crit_pop_agee_2040     : indice de structure par âge 2040 > 1, recalculé sur la population projetée
 --                            (décès attendus du département / décès qu'il aurait avec le taux brut national) ;
 --   crit_surmortalite_2023 : SMR 2023 significativement > 1, supposé stable (hypothèse) ;
---   crit_charge_2040       : charge 2040 au-delà du seuil de surcharge de 2025 (seuil de Tukey des départements
+--   crit_charge_2040       : charge 2040 au-delà du seuil de forte charge de 2025 (seuil de Tukey des départements
 --                            en 2025, lu dans ratiopop) : seuil fixe, la capacité d'aujourd'hui sert de référence.
 -- statut_2040 : mêmes modalités que statut dans marts_funefrance__dc_opfun_ratiopop (macro statut_tension).
 
@@ -42,7 +42,7 @@ nat as (select sum(attendus_2040) / sum(pop_2040) as taux_brut_nat_2040 from att
 o as (select * from {{ ref('marts_funefrance__dc_opfun_dep_2025') }}),
 
 t as (
-    select dep, region, crit_pop_agee, crit_surmortalite, crit_charge_opfun, en_tension, statut, seuil_surcharge
+    select dep, region, crit_pop_agee, crit_surmortalite, crit_charge_opfun, en_tension, statut, seuil_forte_charge
     from {{ ref('marts_funefrance__dc_opfun_ratiopop') }}),
 
 proj as (
@@ -59,11 +59,11 @@ proj as (
     join attendus a using (dep)
     cross join nat),
 
--- critère de charge 2040 : au-delà du seuil de surcharge de 2025 (seuil fixe)
+-- critère de charge 2040 : au-delà du seuil de forte charge de 2025 (seuil fixe)
 proj_seuil as (
     select
         proj.*,
-        proj.nb_dc_2040 / proj.nb_opfun > t.seuil_surcharge as crit_charge_2040
+        proj.nb_dc_2040 / proj.nb_opfun > t.seuil_forte_charge as crit_charge_2040
     from proj
     join t using (dep))
 
@@ -89,7 +89,7 @@ select
     t.crit_charge_opfun as crit_charge_2025,
     t.en_tension as en_tension_2025,
     t.statut as statut_2025,
-    t.seuil_surcharge,
+    t.seuil_forte_charge,
     -- critères 2040
     proj.age_structure_2040 > 1 as crit_pop_agee_2040,
     crit_charge_2040,
