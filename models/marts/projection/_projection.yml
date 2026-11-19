@@ -79,19 +79,19 @@ models:
       - name: crit_surmortalite_2023
         description: Critère de surmortalité (SMR 2023 significativement > 1), supposé stable jusqu'en 2040.
       - name: crit_charge_2025
-        description: Critère de surcharge en 2025 (au-delà du seuil de Tukey des départements).
+        description: Critère de forte charge en 2025 (au-delà du seuil de Tukey des départements).
       - name: en_tension_2025
-        description: En tension aujourd'hui (en surcharge, cf. dc_opfun_ratiopop).
+        description: En tension aujourd'hui (à forte charge, cf. dc_opfun_ratiopop).
       - name: crit_pop_agee_2040
         description: Critère d'âge en 2040 (indice de structure par âge 2040 > 1).
       - name: crit_charge_2040
         description: >
-          Critère de surcharge en 2040 : charge 2040 au-delà du seuil de 2025 (seuil_surcharge, fixe).
+          Critère de forte charge en 2040 : charge 2040 au-delà du seuil de 2025 (seuil_forte_charge, fixe).
           La capacité d'aujourd'hui sert de référence, cohérent avec l'hypothèse d'offre constante.
       - name: statut_2025
         description: Statut 2025 (cf. statut dans dc_opfun_ratiopop).
-      - name: seuil_surcharge
-        description: Seuil de surcharge de 2025 (seuil de Tukey des décès par opérateur), appliqué aussi à 2040.
+      - name: seuil_forte_charge
+        description: Seuil de forte charge de 2025 (seuil de Tukey des décès par opérateur), appliqué aussi à 2040.
       - name: en_tension_2040
         description: En tension en 2040 (crit_charge_2040), quelle que soit la qualification.
       - name: statut_2040
@@ -101,4 +101,4 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: ['tension prioritaire', 'tension et vieillissement', 'tension et surmortalité', 'tension', 'pas de surcharge', 'données insuffisantes']
+                values: ['tension prioritaire', 'tension et vieillissement', 'tension et surmortalité', 'tension', 'pas de forte charge', 'données insuffisantes']
