@@ -22,7 +22,7 @@ thanatopracteur qui ne l'est pas ne l'est pas.
 
 | Ordre | Source | Couverture | Modèle |
 |---|---|---|---|
-| 1 | Liste publiée par la préfecture du département (prioritaire si plus complète) | 18 départements | `seed_funefrance__opfun_prefecture` (nombre, date, lien) |
+| 1 | Liste publiée par la préfecture du département (prioritaire si plus complète) | 19 départements | `seed_funefrance__opfun_prefecture` (nombre, date, lien) |
 | 2 | Liste nationale des opérateurs funéraires habilités (DGCL, data.gouv.fr, 30/07/2026), qui consolide les listes préfectorales (référentiel ROF) | tous les autres | `stg_funefrance__opfun_dgcl` |
 
 `int_funefrance__opfun_dep_2025` retient **la plus complète des deux sources** (le plus grand nombre) : les deux
@@ -87,8 +87,8 @@ ni le nom de la table ni le dataset `<cible>_marts`) :
 | `cremations` | `cremations_dep` (département × année, max CNOF / FFC), `cremations_region`, `cremations_yyyy` (national), `ratio_cremations_deces_dep`, `ratio_cremations_deces_region`, `ratio_cremations_deces_annee` |
 | `mortalite` | `mortalite_dep_std_2023` (taux brut, standardisé, ratio), `smr_dep_2023` (surmortalité à âge égal, IC à 95 %), `corr_nvie_mortalite_dep_2023` (mortalité × niveau de vie / pauvreté) |
 | `opfun` | `dc_opfun_dep_2025`, `dc_opfun_dep_region_2025` (décès par pompe funèbre, département et région côte à côte), `opfun_groupes_dep_2025` (grands groupes, réseaux d'indépendants, indépendants) |
-| `projection` | `projection_deces_65` (décès des 65 ans et plus jusqu'en 2070, trois scénarios), `projection_opfun_dep_2040` (charge 2040 à offre constante, statut 2040 au seuil de 2025) |
-| `tension` | `dc_opfun_ratiopop` (tous les départements, un booléen par critère, colonne `statut`), `dep_en_tensions` (synthèse 2025 et 2040 des départements en tension ou à étudier) |
+| `projection` | `projection_deces_65` (décès des 65 ans et plus jusqu'en 2070, trois scénarios), `projection_opfun_dep_2040` (charge 2040 à offre constante, statut 2040 au seuil de surcharge de 2025) |
+| `tension` | `dc_opfun_ratiopop` (tous les départements, un booléen par critère, colonne `statut` : surcharge au seuil de Tukey qualifiée par l'âge et la surmortalité), `dep_en_tensions` (synthèse 2025 et 2040 des départements en tension) |
 
 La documentation de chaque modèle et de chaque colonne est dans les fichiers `_*.yml` de chaque couche
 (définitions communes dans `models/_docs.md`). Pour la consulter : `dbt docs generate && dbt docs serve`.

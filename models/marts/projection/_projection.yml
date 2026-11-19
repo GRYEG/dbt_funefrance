@@ -75,24 +75,30 @@ models:
           Indice de structure par âge 2040 : décès attendus du département d'après l'âge de sa population
           projetée, rapportés à ceux qu'il aurait avec le taux brut national. Même lecture que age_structure_2023.
       - name: crit_pop_agee_2023
-        description: Critère 1 en 2023 (indice de structure par âge > 1).
+        description: Critère d'âge en 2023 (indice de structure par âge > 1).
       - name: crit_surmortalite_2023
-        description: Critère 2 (SMR 2023 significativement > 1), supposé stable jusqu'en 2040.
+        description: Critère de surmortalité (SMR 2023 significativement > 1), supposé stable jusqu'en 2040.
       - name: crit_charge_2025
-        description: Critère de surcharge en 2025 (au-delà du 3e quartile des départements).
+        description: Critère de surcharge en 2025 (au-delà du seuil de Tukey des départements).
       - name: en_tension_2025
-        description: En tension aujourd'hui (trois critères réunis, cf. dc_opfun_ratiopop).
+        description: En tension aujourd'hui (en surcharge, cf. dc_opfun_ratiopop).
       - name: crit_pop_agee_2040
-        description: Critère 1 en 2040 (indice de structure par âge 2040 > 1).
+        description: Critère d'âge en 2040 (indice de structure par âge 2040 > 1).
       - name: crit_charge_2040
         description: >
-          Critère de surcharge en 2040 : charge 2040 au-delà du seuil de 2025 (seuil_charge_q3, fixe).
+          Critère de surcharge en 2040 : charge 2040 au-delà du seuil de 2025 (seuil_surcharge, fixe).
           La capacité d'aujourd'hui sert de référence, cohérent avec l'hypothèse d'offre constante.
       - name: statut_2025
         description: Statut 2025 (cf. statut dans dc_opfun_ratiopop).
-      - name: seuil_charge_q3
-        description: Seuil de surcharge de 2025 (3e quartile des décès par opérateur), appliqué aussi à 2040.
+      - name: seuil_surcharge
+        description: Seuil de surcharge de 2025 (seuil de Tukey des décès par opérateur), appliqué aussi à 2040.
       - name: en_tension_2040
-        description: En tension en 2040 (crit_pop_agee_2040, crit_surmortalite_2023 et crit_charge_2040 réunis).
+        description: En tension en 2040 (crit_charge_2040), quelle que soit la qualification.
       - name: statut_2040
-        description: Statut 2040 (en tension / à étudier / non prioritaire), mêmes règles qu'en 2025.
+        description: >
+          Statut 2040, mêmes règles qu'en 2025 (macro statut_tension) avec crit_charge_2040, crit_pop_agee_2040
+          et crit_surmortalite_2023.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['tension prioritaire', 'tension et vieillissement', 'tension et surmortalité', 'tension', 'pas de surcharge', 'données insuffisantes']
