@@ -56,7 +56,7 @@ select
     dep,
     annee,
     sum(nb_cremations) as nb_cremations,
-    count(distinct crematorium) as nb_crematoriums,
+    count(distinct if(nb_cremations > 0, crematorium, null)) as nb_crematoriums,
     string_agg(source, ', ') as sources
 from metro
 group by dep, annee

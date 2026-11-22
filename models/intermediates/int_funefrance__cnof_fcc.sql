@@ -14,7 +14,7 @@ ffc as (
         end as dep,
         annee,
         sum(nb_cremations) as nb_cremations,
-        count(distinct crematorium) as nb_crematoriums,
+        count(distinct if(nb_cremations > 0, crematorium, null)) as nb_crematoriums,
         string_agg(source, ', ') as sources
     from {{ ref('stg_funefrance__ffc_cremations')}}
     where regexp_contains(dep, r'^(0[1-9]|1[0-9]|2[1-9]|[3-8][0-9]|9[0-5])$')
