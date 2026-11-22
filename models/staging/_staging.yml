@@ -62,7 +62,7 @@ models:
     description: >
       Opérateurs funéraires 2025 (référentiel rapprochement habilités / SIRENE 96.03Z / réseaux),
       France métropolitaine hors Corse. Une ligne par établissement du référentiel.
-      Les doublons d'adresse sont traités dans int_funefrance__opfun_dep_2025.
+      Les doublons d'adresse sont traités dans int_funefrance__opfun_points_vente.
     columns:
       - name: dep
         description: "{{ doc('dep') }}"
