@@ -39,7 +39,7 @@ thanatopracteur qui ne l'est pas ne l'est pas.
 
 `int_funefrance__opfun_dep_2025` retient **la plus complète des deux sources** (le plus grand nombre) : les deux
 pèchent par omission (liste préfectorale ancienne, préfecture qui n'alimente pas la liste nationale), presque
-jamais par excès. La colonne `source_comptage` indique laquelle l'emporte. Résultat : **7 539 points de vente, 83 décès 2025 par point de vente.**
+jamais par excès. La colonne `source_comptage` indique laquelle l'emporte. Résultat : **7 560 points de vente, 83 décès 2025 par point de vente.**
 
 **Lecture des listes préfectorales.** Chaque préfecture a son format et sa numérotation des activités
 (code 2 ou 3 pour les obsèques, cases cochées, mentions en toutes lettres, scans). Codes de l'article
