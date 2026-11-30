@@ -3,6 +3,18 @@
 Projet dbt (BigQuery, projet GCP `daft18-funefrance`) sur l'activité funéraire en France métropolitaine :
 décès, crémations, opérateurs de pompes funèbres, et mortalité 2023 mise en regard du niveau de vie.
 
+## En bref
+
+Projet final DataBird (CF DAFT18, novembre 2026), réalisé avec Sophie Dumas et Jason Heng, noté **17,5/20** au Demo Day.
+
+**Question :** en prévision du papy-boom, comment la charge des pompes funèbres va-t-elle évoluer d'ici 2040, département par département ?
+
+- 📄 [Support de présentation (PDF)](docs/presentation_funefrance.pdf)
+- 📚 [Documentation dbt en ligne](https://gryeg.github.io/dbt_funefrance/) : modèles, colonnes, tests et lineage interactif
+- 🔀 Lineage, des sources brutes aux marts de projection 2040 :
+
+![Lineage graph dbt](docs/lineage_graph.png)
+
 ## Périmètre commun
 
 Toutes les tables partagent le même découpage géographique, pour que les jointures restent cohérentes :
@@ -91,7 +103,12 @@ ni le nom de la table ni le dataset `<cible>_marts`) :
 | `tension` | `dc_opfun_ratiopop` (tous les départements, un booléen par critère, colonne `statut` : forte charge au seuil de Tukey qualifiée par l'âge et la surmortalité), `dep_en_tensions` (synthèse 2025 et 2040 des départements en tension) |
 
 La documentation de chaque modèle et de chaque colonne est dans les fichiers `_*.yml` de chaque couche
-(définitions communes dans `models/_docs.md`). Pour la consulter : `dbt docs generate && dbt docs serve`.
+(définitions communes dans `models/_docs.md`). Elle est publiée sur [gryeg.github.io/dbt_funefrance](https://gryeg.github.io/dbt_funefrance/). Pour la régénérer :
+
+```bash
+dbt docs generate --static --target prod
+cp target/static_index.html docs/index.html
+```
 
 ## Cibles
 
